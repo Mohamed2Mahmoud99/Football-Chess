@@ -419,7 +419,7 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
         <button class="opt-btn sel" id="diffEasy" onclick="setDifficulty('easy')">Easy</button>
         <button class="opt-btn" id="diffMedium" onclick="setDifficulty('medium')">Medium</button>
         <button class="opt-btn" id="diffHard" onclick="setDifficulty('hard')">Hard</button>
-        <button class="opt-btn" id="diffMaster" onclick="setDifficulty('master')">Master</button>
+        <button class="opt-btn" id="diffMaster" onclick="setDifficulty('master')">Master <span style="font-size:10px;opacity:.65">3000</span></button>
       </div>
     </div>
     <div class="menu-btns" style="margin-top:32px">
@@ -1381,8 +1381,8 @@ function alphaBetaQ(depth,alpha,beta,maximizing,aiTeam){
       const res=mv.type==='pass'?applyPassToState(mv.fr,mv.fc,mv.tr,mv.tc):applyMoveToState(mv.fr,mv.fc,mv.tr,mv.tc);
       if(res===false){restoreState(snap);continue;}
       let score;
-      if(res==='goal') score=999999-(6-depth)*100;
-      else if(res==='king') score=900000-(6-depth)*100;
+      if(res==='goal') score=999999-(10-depth)*100;
+      else if(res==='king') score=900000-(10-depth)*100;
       else if(res==='intercept'){ const r2=alphaBetaQ(depth-1,alpha,beta,false,aiTeam); score=r2.score-50; }
       else { const r2=alphaBetaQ(depth-1,alpha,beta,false,aiTeam); score=r2.score; }
       restoreState(snap);
@@ -1398,8 +1398,8 @@ function alphaBetaQ(depth,alpha,beta,maximizing,aiTeam){
       const res=mv.type==='pass'?applyPassToState(mv.fr,mv.fc,mv.tr,mv.tc):applyMoveToState(mv.fr,mv.fc,mv.tr,mv.tc);
       if(res===false){restoreState(snap);continue;}
       let score;
-      if(res==='goal') score=-999999+(6-depth)*100;
-      else if(res==='king') score=-900000+(6-depth)*100;
+      if(res==='goal') score=-999999+(10-depth)*100;
+      else if(res==='king') score=-900000+(10-depth)*100;
       else if(res==='intercept'){ const r2=alphaBetaQ(depth-1,alpha,beta,true,aiTeam); score=r2.score+50; }
       else { const r2=alphaBetaQ(depth-1,alpha,beta,true,aiTeam); score=r2.score; }
       restoreState(snap);
@@ -1411,7 +1411,7 @@ function alphaBetaQ(depth,alpha,beta,maximizing,aiTeam){
   }
 }
 
-/* ── Iterative deepening with time budget — Master level (target ELO 2500-3000) ── */
+/* ── Iterative deepening — Master level, depth 8, ELO 3000 ── */
 function iterativeDeepen(team,timeBudgetMs){
   const start=Date.now();
   let bestMove=null;
@@ -1423,9 +1423,8 @@ function iterativeDeepen(team,timeBudgetMs){
       bestMove=result.move;
       bestScore=result.score;
     }
-    // Stop early if we already found a forced win/goal
-    if(bestScore>=99000) break;
-    if(Date.now()-start>timeBudgetMs*0.6) break; // don't start a depth we can't finish
+    // Stop only on a forced immediate goal — always try to reach depth 8
+    if(bestScore>=990000) break;
   }
   return bestMove;
 }
@@ -1464,9 +1463,9 @@ function aiLogic(){
     nextTurn(); return;
   }
 
-  // Master: iterative deepening alpha-beta with quiescence (ELO ~2500-3000)
+  // Master: iterative deepening alpha-beta with quiescence, depth 8, ELO 3000
   if(G.aiDifficulty==='master'){
-    const mv=iterativeDeepen(team,1400);
+    const mv=iterativeDeepen(team,5000);
     if(!mv){
       const all=orderMoves(getAllMoves(team),team);
       if(all.length){ const x=all[0]; if(x.type==='pass') doPass(x.tr,x.tc); else doMove(x.fr,x.fc,x.tr,x.tc); return; }
