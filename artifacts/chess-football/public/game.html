@@ -1046,14 +1046,51 @@ function scoreGoal(team,extra=''){
   },2600);
 }
 
+/* ── Web Worker: AI runs off the main thread to keep the page smooth ── */
+let _aiWorker=null;
+function getAIWorker(){
+  if(!_aiWorker){
+    _aiWorker=new Worker('ai-worker.js');
+  }
+  return _aiWorker;
+}
+
 function runAI(){
   if(G.phase!=='playing') return;
   G.aiOn=true; document.getElementById('aiTag').style.display='block';
-  const delay={easy:500,medium:450,hard:300,master:80}[G.aiDifficulty]||400;
-  setTimeout(()=>{
-    try{ aiLogic(); } catch(e){ nextTurn(); }
+
+  // Serialize only the state the worker needs
+  const payload={
+    board:G.board.map(row=>row.map(cell=>({piece:cell.piece?{...cell.piece}:null}))),
+    ball:{...G.ball},
+    carrier:G.carrier?{...G.carrier}:null,
+    turn:G.turn,
+    aiTeam:G.aiTeam,
+    aiDifficulty:G.aiDifficulty
+  };
+
+  const worker=getAIWorker();
+
+  // Remove any previous listener before attaching a new one
+  worker.onmessage=null;
+  worker.onmessage=function(e){
     G.aiOn=false; document.getElementById('aiTag').style.display='none';
-  },delay);
+    if(G.phase!=='playing') return;
+    const mv=e.data.move;
+    try{
+      if(!mv){ nextTurn(); return; }
+      if(mv.type==='pass') doPass(mv.tr,mv.tc);
+      else doMove(mv.fr,mv.fc,mv.tr,mv.tc);
+    } catch(err){ nextTurn(); }
+  };
+  worker.onerror=function(){
+    G.aiOn=false; document.getElementById('aiTag').style.display='none';
+    nextTurn();
+  };
+
+  // Small visual delay so the "AI thinking…" badge is visible before we fire
+  const delay={easy:300,medium:300,hard:200,master:80}[G.aiDifficulty]||300;
+  setTimeout(()=>{ if(G.phase==='playing') worker.postMessage(payload); },delay);
 }
 
 /* ══════════════════════════════════════════
