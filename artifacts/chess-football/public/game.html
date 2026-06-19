@@ -38,7 +38,7 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 /* ═══════════════════════════════
    MENU
 ═══════════════════════════════ */
-#menuScreen{min-height:100vh;position:relative;overflow:hidden;justify-content:stretch;padding:0}
+#menuScreen{min-height:100vh;position:relative;overflow-y:auto;overflow-x:hidden;justify-content:stretch;padding:0}
 .menu-bg{position:absolute;inset:0;background:linear-gradient(135deg,#080808 50%,#120f06 100%);z-index:0}
 .menu-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 15% 60%,rgba(200,146,42,.055) 0%,transparent 65%);z-index:1}
 .menu-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 85% 30%,rgba(200,146,42,.035) 0%,transparent 70%);z-index:1}
@@ -51,23 +51,23 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 .menu-deco-fade{position:absolute;inset:0;background:linear-gradient(90deg,#080808 0%,transparent 40%,transparent 60%,#080808 100%)}
 
 .menu-layout{position:relative;z-index:2;display:flex;flex-direction:row;align-items:stretch;min-height:100vh;width:100%;max-width:1200px;margin:0 auto}
-.menu-inner{display:flex;flex-direction:column;justify-content:center;padding:64px 48px;flex:0 0 auto;width:100%;max-width:520px}
+.menu-inner{display:flex;flex-direction:column;justify-content:flex-start;padding:clamp(48px,8vh,96px) 48px 48px;flex:0 0 auto;width:100%;max-width:640px}
 
-.menu-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.menu-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}
 .menu-eyebrow-line{flex:0 0 32px;height:1px;background:var(--amber);opacity:.45}
 .menu-eyebrow-text{font-size:10px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--amber)}
 
-.menu-title{font-family:var(--serif);font-size:clamp(56px,10vw,88px);line-height:.88;color:var(--off);letter-spacing:-2px;margin-bottom:0}
+.menu-title{font-family:var(--serif);font-size:clamp(44px,5.5vw,64px);line-height:.95;color:var(--off);letter-spacing:-2px;margin-bottom:0}
 .menu-title em{font-style:italic;color:var(--amber-l);display:block}
 
-.menu-divider{display:flex;align-items:center;gap:16px;margin:28px 0}
+.menu-divider{display:flex;align-items:center;gap:16px;margin:20px 0}
 .menu-divider-line{flex:1;height:1px;background:var(--line2)}
 .menu-divider-dot{width:4px;height:4px;border-radius:50%;background:var(--amber);opacity:.5}
 
-.menu-sub{font-size:14px;font-weight:300;color:var(--dim);line-height:1.7;max-width:300px;margin-bottom:44px}
+.menu-sub{font-size:13px;font-weight:300;color:var(--dim);line-height:1.65;max-width:300px;margin-bottom:28px}
 
-.menu-btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px}
-.menu-foot{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);margin-top:52px;display:flex;align-items:center;gap:8px}
+.menu-btns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px}
+.menu-foot{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);margin-top:20px;display:flex;align-items:center;gap:8px}
 .menu-foot::before{content:'';flex:0 0 18px;height:1px;background:var(--faint)}
 
 /* ═══════════════════════════════
@@ -236,15 +236,147 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 ═══════════════════════════════ */
 .pwrap.lifted{position:fixed;pointer-events:none;z-index:9999;opacity:.95;transform:scale(1.18)!important;filter:drop-shadow(0 12px 28px rgba(0,0,0,.9));transition:none!important}
 .cell.dg-over{outline:3px solid rgba(240,232,64,.9);outline-offset:-3px;background:rgba(240,232,64,.15)!important}
+
+/* ═══════════════════════════════
+   CSS 3D HERO BOARD
+═══════════════════════════════ */
+.hero-vignette{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse 80% 80% at 50% 50%,transparent 10%,rgba(8,8,8,.45) 100%),
+             linear-gradient(90deg,rgba(8,8,8,.88) 0%,rgba(8,8,8,.35) 42%,rgba(8,8,8,.05) 65%,rgba(8,8,8,.7) 100%)}
+
+.hero-3d-wrap{position:absolute;right:4%;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none;display:none}
+.hero-board-3d{
+  width:420px;height:420px;
+  display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+  transform:perspective(900px) rotateX(52deg) rotateZ(-18deg);
+  border:2px solid rgba(200,146,42,.12);
+  box-shadow:0 60px 120px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.04),
+             inset 0 0 0 1px rgba(200,146,42,.08);
+  animation:boardFloat 8s ease-in-out infinite;
+  transform-origin:center center;
+}
+@keyframes boardFloat{
+  0%,100%{transform:perspective(900px) rotateX(52deg) rotateZ(-18deg) translateY(0)}
+  50%{transform:perspective(900px) rotateX(52deg) rotateZ(-18deg) translateY(-18px)}
+}
+.hero-board-glow{
+  position:absolute;bottom:-90px;left:5%;right:5%;height:70px;
+  background:radial-gradient(ellipse at center,rgba(200,146,42,.18) 0%,transparent 70%);
+  animation:glowPulse 8s ease-in-out infinite;
+  filter:blur(8px);
+}
+@keyframes glowPulse{0%,100%{transform:scaleX(1);opacity:.7}50%{transform:scaleX(.85);opacity:.35}}
+
+.hbc{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hbc.l{background:#e4d8b0}
+.hbc.d{background:#4a7828}
+.hbc.gz-h{box-shadow:inset 0 0 0 3px rgba(200,146,42,.85)}
+.hp{font-size:clamp(18px,3vw,28px);line-height:1;user-select:none;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));
+    animation:hpFloat 4s ease-in-out infinite}
+.hbc:nth-child(2n) .hp{animation-delay:-2s}
+.hbc:nth-child(3n) .hp{animation-delay:-1s}
+.hbc:nth-child(5n) .hp{animation-delay:-3s}
+@keyframes hpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.hp.w{color:rgba(240,228,196,.95);text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.hp.b{color:rgba(14,12,28,.95);text-shadow:0 1px 4px rgba(200,146,42,.3)}
+
+@media(min-width:760px){.hero-3d-wrap{display:block}}
+
+/* ═══════════════════════════════
+   ENTRANCE ANIMATIONS
+═══════════════════════════════ */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeInLeft{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeInScale{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+
+.menu-eyebrow{animation:fadeInLeft .7s cubic-bezier(.16,1,.3,1) .1s both}
+.menu-title{animation:fadeInUp .9s cubic-bezier(.16,1,.3,1) .2s both}
+.menu-divider{animation:fadeInUp .6s ease-out .35s forwards}
+.menu-sub{animation:fadeInUp .6s ease-out .45s forwards}
+.menu-btns{animation:fadeInUp .6s ease-out .55s forwards}
+.menu-foot{animation:fadeInUp .5s ease-out .65s forwards}
+
+/* Shimmer on the gold italic text */
+.menu-title em{
+  background:linear-gradient(90deg,var(--amber-l) 0%,#fff5cc 40%,var(--amber) 60%,var(--amber-l) 100%);
+  background-size:200% auto;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:shimmer 4s linear 1.5s infinite
+}
+
+/* ═══════════════════════════════
+   3D BOARD PERSPECTIVE
+═══════════════════════════════ */
+.board-container{perspective:1800px;perspective-origin:50% 20%}
+#board{transform:rotateX(1.5deg) translateZ(0);transform-style:preserve-3d}
+
+/* ═══════════════════════════════
+   3D PIECE ANIMATIONS
+═══════════════════════════════ */
+@keyframes pieceLift{
+  from{filter:drop-shadow(0 4px 8px rgba(0,0,0,.65));transform:translateY(0) scale(1)}
+  to{filter:drop-shadow(0 18px 36px rgba(0,0,0,.9)) brightness(1.15);transform:translateY(-4px) scale(1.1)}
+}
+.cell.sel .pwrap{animation:pieceLift .18s ease-out forwards}
+
+@keyframes pieceArrive{
+  0%{transform:translateY(-10px) scale(1.14);opacity:.7}
+  55%{transform:translateY(3px) scale(.95)}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+.pwrap.arrived{animation:pieceArrive .35s cubic-bezier(.34,1.56,.64,1) forwards}
+
+@keyframes captureBurst{
+  0%{transform:scale(1) rotate(0deg);opacity:1;filter:brightness(1)}
+  30%{transform:scale(2.2) rotate(15deg);opacity:.9;filter:brightness(2) drop-shadow(0 0 12px rgba(232,184,74,1))}
+  100%{transform:scale(0) rotate(45deg);opacity:0;filter:brightness(3)}
+}
+.pwrap.captured{animation:captureBurst .38s cubic-bezier(.4,0,.6,1) forwards;pointer-events:none}
+
+/* ═══════════════════════════════
+   ENHANCED HUD
+═══════════════════════════════ */
+.hud{background:linear-gradient(180deg,rgba(8,8,8,.98) 0%,rgba(12,11,8,.95) 100%);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}
+.hud-score{transition:transform .2s cubic-bezier(.34,1.56,.64,1),color .2s}
+.hud-score.scored{transform:scale(1.25);color:#fff}
+
+/* ═══════════════════════════════
+   PRO BUTTONS
+═══════════════════════════════ */
+.btn-gold{position:relative;overflow:hidden}
+.btn-gold::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,transparent 60%);pointer-events:none}
+.btn-gold:hover{box-shadow:0 8px 32px rgba(200,146,42,.45),0 0 0 1px rgba(232,184,74,.3);transform:translateY(-2px)}
+.btn-gold:active{transform:translateY(0) scale(.97)}
+
+/* ═══════════════════════════════
+   GOAL ANIMATION UPGRADE
+═══════════════════════════════ */
+#goalAnim{background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(25,18,0,.97) 0%,rgba(8,8,8,.99) 100%)}
+.gword{text-shadow:0 0 60px rgba(232,184,74,.6),0 0 120px rgba(232,184,74,.25)}
+
+@keyframes confettiFall{
+  0%{transform:translateY(-60px) rotate(0deg);opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+.confetti-dot{position:absolute;top:0;width:8px;height:8px;border-radius:2px;animation:confettiFall linear forwards}
+
+/* ═══════════════════════════════
+   CELL HOVER 3D
+═══════════════════════════════ */
+.cell:hover::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.04);pointer-events:none;z-index:1}
 </style>
 </head>
 <body>
 
 <div id="menuScreen" class="screen active">
-  <div class="menu-bg"></div>
-  <div class="menu-deco">
-    <div class="menu-deco-board" id="menuDecoBoard"></div>
-    <div class="menu-deco-fade"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-3d-wrap">
+    <div class="hero-board-3d" id="heroBoardCSS"></div>
+    <div class="hero-board-glow"></div>
   </div>
   <div class="menu-layout">
     <div class="menu-inner">
@@ -1462,6 +1594,392 @@ function startGame(mode){
   updateUndoBtn();
   if(mode==='vsAI'&&G.turn===G.aiTeam) setTimeout(runAI,550);
 }
+
+/* ═══════════════════════════════════════════════════════
+   THREE.JS HERO SCENE
+═══════════════════════════════════════════════════════ */
+function initHero(){
+  const canvas=document.getElementById('heroCanvas');
+  if(!canvas||!window.THREE) return;
+
+  const W=window.innerWidth,H=window.innerHeight;
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(W,H);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.3;
+  renderer.outputEncoding=THREE.sRGBEncoding;
+
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0x080808,18,38);
+
+  const camera=new THREE.PerspectiveCamera(48,W/H,0.1,100);
+  camera.position.set(1.5,8.5,12);
+  camera.lookAt(0,0.5,0);
+
+  // ── Lights ──
+  scene.add(new THREE.AmbientLight(0xffeedd,0.5));
+
+  const amberLight=new THREE.DirectionalLight(0xd4a030,3);
+  amberLight.position.set(7,12,5);
+  amberLight.castShadow=true;
+  amberLight.shadow.mapSize.set(2048,2048);
+  amberLight.shadow.camera.near=0.5;
+  amberLight.shadow.camera.far=30;
+  amberLight.shadow.camera.left=-10;
+  amberLight.shadow.camera.right=10;
+  amberLight.shadow.camera.top=10;
+  amberLight.shadow.camera.bottom=-10;
+  amberLight.shadow.bias=-0.001;
+  scene.add(amberLight);
+
+  const blueLight=new THREE.PointLight(0x4a8fd4,2,18);
+  blueLight.position.set(-7,4,5);
+  scene.add(blueLight);
+
+  const rimLight=new THREE.DirectionalLight(0xffffff,0.4);
+  rimLight.position.set(-3,6,-10);
+  scene.add(rimLight);
+
+  // ── Board ──
+  const boardGroup=new THREE.Group();
+
+  const tileGeoL=new THREE.BoxGeometry(1,0.1,1);
+  const tileGeoD=new THREE.BoxGeometry(1,0.1,1);
+  const matLight=new THREE.MeshStandardMaterial({color:0xe4d8b0,roughness:0.55,metalness:0.08});
+  const matDark=new THREE.MeshStandardMaterial({color:0x4a7828,roughness:0.5,metalness:0.08});
+
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const m=new THREE.Mesh(tileGeoL,(r+c)%2===0?matLight:matDark);
+    m.position.set(c-3.5,0,r-3.5);
+    m.receiveShadow=true;
+    boardGroup.add(m);
+  }
+
+  // Frame
+  const frameMesh=new THREE.Mesh(
+    new THREE.BoxGeometry(9.4,0.18,9.4),
+    new THREE.MeshStandardMaterial({color:0x1e1408,roughness:0.85})
+  );
+  frameMesh.position.y=-0.05;
+  frameMesh.receiveShadow=true;
+  boardGroup.add(frameMesh);
+
+  // ── Piece factories ──
+  function matFor(isW){
+    return new THREE.MeshStandardMaterial({
+      color:isW?0xf0e6cc:0x181828,
+      roughness:isW?0.3:0.25,
+      metalness:isW?0.55:0.6
+    });
+  }
+
+  function mkPawn(x,z,isW){
+    const g=new THREE.Group(),mat=matFor(isW);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.31,0.1,14),mat);
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.2,0.28,12),mat);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(0.19,14,12),mat);
+    neck.position.y=0.19; head.position.y=0.46;
+    [base,neck,head].forEach(m=>{m.castShadow=true;m.receiveShadow=true;g.add(m);});
+    g.position.set(x,0.05,z);
+    return g;
+  }
+
+  function mkRook(x,z,isW){
+    const g=new THREE.Group(),mat=matFor(isW);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.32,0.1,14),mat);
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.22,0.48,12),mat);
+    const top=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.18,0.42),mat);
+    // battlements
+    [-0.13,0.13].forEach(ox=>[-0.13,0.13].forEach(oz=>{
+      const t=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,0.14),mat);
+      t.position.set(ox,0.16,oz); top.add(t);
+    }));
+    body.position.y=0.29; top.position.y=0.63;
+    [base,body,top].forEach(m=>{m.castShadow=true;m.receiveShadow=true;g.add(m);});
+    g.position.set(x,0.05,z);
+    return g;
+  }
+
+  function mkKnight(x,z,isW){
+    const g=new THREE.Group(),mat=matFor(isW);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.31,0.1,14),mat);
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.22,0.44,10),mat);
+    const head=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.34,0.16),mat);
+    const snout=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.18,0.22),mat);
+    body.position.y=0.27; head.position.set(0.04,0.64,0); snout.position.set(0.04,0.52,0.18);
+    [base,body,head,snout].forEach(m=>{m.castShadow=true;m.receiveShadow=true;g.add(m);});
+    g.position.set(x,0.05,z);
+    return g;
+  }
+
+  function mkBishop(x,z,isW){
+    const g=new THREE.Group(),mat=matFor(isW);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.3,0.1,14),mat);
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.22,0.52,10),mat);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(0.17,14,12),mat);
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.18,8),mat);
+    body.position.y=0.31; ball.position.y=0.72; tip.position.y=0.96;
+    [base,body,ball,tip].forEach(m=>{m.castShadow=true;m.receiveShadow=true;g.add(m);});
+    g.position.set(x,0.05,z);
+    return g;
+  }
+
+  function mkQueen(x,z,isW){
+    const g=new THREE.Group(),mat=matFor(isW);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.29,0.34,0.12,16),mat);
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.24,0.58,12),mat);
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.14,0.14,14),mat);
+    const crown=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.2,0.26,14),mat);
+    const globe=new THREE.Mesh(new THREE.SphereGeometry(0.13,14,12),mat);
+    // Crown points
+    for(let i=0;i<8;i++){
+      const a=i/8*Math.PI*2;
+      const pt=new THREE.Mesh(new THREE.ConeGeometry(0.04,0.14,6),mat);
+      pt.position.set(Math.cos(a)*0.15,0.18,Math.sin(a)*0.15);
+      crown.add(pt);
+    }
+    shaft.position.y=0.35; neck.position.y=0.72; crown.position.y=0.88; globe.position.y=1.16;
+    [base,shaft,neck,crown,globe].forEach(m=>{m.castShadow=true;m.receiveShadow=true;g.add(m);});
+    g.position.set(x,0.05,z);
+    return g;
+  }
+
+  function mkKing(x,z,isW){
+    const g=new THREE.Group(),mat=matFor(isW);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.35,0.12,16),mat);
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.25,0.6,12),mat);
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.15,0.14,14),mat);
+    const crown=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.22,0.28,14),mat);
+    const hbar=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.08,0.08),mat);
+    const vbar=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.24,0.08),mat);
+    shaft.position.y=0.36; neck.position.y=0.74; crown.position.y=0.9;
+    hbar.position.y=1.19; vbar.position.y=1.24;
+    [base,shaft,neck,crown,hbar,vbar].forEach(m=>{m.castShadow=true;m.receiveShadow=true;g.add(m);});
+    g.position.set(x,0.05,z);
+    return g;
+  }
+
+  // Back rank - white (z=-3.5) and black (z=3.5)
+  const backRankOrder=[mkRook,mkKnight,mkBishop,mkQueen,mkKing,mkBishop,mkKnight,mkRook];
+  backRankOrder.forEach((fn,c)=>{
+    boardGroup.add(fn(c-3.5,-3.5,true));
+    boardGroup.add(fn(c-3.5,3.5,false));
+  });
+  // Pawns
+  for(let c=0;c<8;c++){
+    boardGroup.add(mkPawn(c-3.5,-2.5,true));
+    boardGroup.add(mkPawn(c-3.5,2.5,false));
+  }
+
+  boardGroup.rotation.y=Math.PI/5;
+  boardGroup.rotation.x=0.12;
+  scene.add(boardGroup);
+
+  // ── Mouse parallax ──
+  let mx=0,my=0;
+  function onMouse(e){mx=(e.clientX/window.innerWidth-.5)*2;my=(e.clientY/window.innerHeight-.5)*2;}
+  window.addEventListener('mousemove',onMouse);
+
+  // ── Floating ball ──
+  const ball=new THREE.Mesh(
+    new THREE.SphereGeometry(0.22,20,16),
+    new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.4,metalness:0.1,
+      emissive:0xffeedd,emissiveIntensity:0.1})
+  );
+  ball.castShadow=true;
+  ball.position.set(0.5,-0.05,0);
+  boardGroup.add(ball);
+  // Black pentagons (suggestive) — small dark patches
+  for(let i=0;i<5;i++){
+    const patch=new THREE.Mesh(
+      new THREE.CircleGeometry(0.07,5),
+      new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:0.6,side:THREE.DoubleSide})
+    );
+    const a=i/5*Math.PI*2;
+    patch.position.set(Math.cos(a)*0.14,0.01,Math.sin(a)*0.14);
+    patch.lookAt(ball.position.clone().add(new THREE.Vector3(Math.cos(a)*5,5,Math.sin(a)*5)));
+    ball.add(patch);
+  }
+
+  let frame=0;
+  function animate(){
+    if(!document.getElementById('menuScreen').classList.contains('active')){
+      renderer.clear();
+      return;
+    }
+    requestAnimationFrame(animate);
+    frame++;
+    boardGroup.rotation.y+=0.003;
+    boardGroup.rotation.x=0.12+my*0.05+Math.sin(frame*0.006)*0.02;
+    boardGroup.rotation.z=mx*0.03;
+    camera.position.x=1.5+mx*0.7;
+    camera.position.y=8.5+my*-0.4;
+    camera.lookAt(0,0.5,0);
+    ball.position.y=-0.05+Math.sin(frame*0.04)*0.18;
+    ball.rotation.y+=0.02;
+    renderer.render(scene,camera);
+  }
+  animate();
+
+  function onResize(){
+    const W=window.innerWidth,H=window.innerHeight;
+    camera.aspect=W/H;
+    camera.updateProjectionMatrix();
+    renderer.setSize(W,H);
+  }
+  window.addEventListener('resize',onResize);
+
+  // Restart animation when returning to menu
+  const origGoMenu=window.goMenu;
+  window.goMenu=function(){
+    origGoMenu&&origGoMenu();
+    requestAnimationFrame(animate);
+    requestAnimationFrame(animate);
+  };
+}
+
+/* ═══════════════════════════════════════════════════════
+   ENHANCED PIECE ANIMATIONS
+═══════════════════════════════════════════════════════ */
+// Patch doMove/doPass to add CSS animations
+(function(){
+  const origDoMove=window.doMove;
+  window.doMove=function(fr,fc,tr,tc){
+    // Mark target cell for arrival animation
+    const targetCell=document.querySelector(`[data-r="${tr}"][data-c="${tc}"]`);
+    // Check if there's a piece to capture there
+    const capPwrap=targetCell?targetCell.querySelector('.pwrap'):null;
+    if(capPwrap){
+      capPwrap.classList.add('captured');
+    }
+    if(typeof origDoMove==='function') origDoMove(fr,fc,tr,tc);
+    // After move, find the newly arrived piece and animate it
+    requestAnimationFrame(()=>{
+      const newPwrap=targetCell?targetCell.querySelector('.pwrap:not(.captured)'):null;
+      if(newPwrap){
+        newPwrap.classList.remove('arrived');
+        void newPwrap.offsetWidth;
+        newPwrap.classList.add('arrived');
+        setTimeout(()=>newPwrap.classList.remove('arrived'),400);
+      }
+    });
+  };
+})();
+
+/* ═══════════════════════════════════════════════════════
+   CONFETTI ON GOAL
+═══════════════════════════════════════════════════════ */
+function spawnConfetti(){
+  const anim=document.getElementById('goalAnim');
+  const colors=['#e8b84a','#6aaff5','#e87060','#f2ede4','#c8922a','#fff'];
+  for(let i=0;i<36;i++){
+    const dot=document.createElement('div');
+    dot.className='confetti-dot';
+    dot.style.cssText=`
+      left:${Math.random()*100}%;
+      background:${colors[i%colors.length]};
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>.5?'50%':'2px'};
+      animation-duration:${1.2+Math.random()*1.4}s;
+      animation-delay:${Math.random()*0.4}s;
+    `;
+    anim.appendChild(dot);
+    setTimeout(()=>dot.remove(),3000);
+  }
+}
+
+// Patch showGoalAnim if it exists
+const origShowGoalAnim=window.showGoalAnim;
+window.showGoalAnim=function(...args){
+  if(origShowGoalAnim) origShowGoalAnim(...args);
+  spawnConfetti();
+};
+
+/* ═══════════════════════════════════════════════════════
+   SCORE PULSE ANIMATION
+═══════════════════════════════════════════════════════ */
+function pulseScore(team){
+  const el=document.getElementById(team==='p1'?'s1':'s2');
+  if(!el) return;
+  el.classList.add('scored');
+  setTimeout(()=>el.classList.remove('scored'),600);
+}
+
+/* ═══════════════════════════════════════════════════════
+   CSS 3D HERO BOARD INIT
+═══════════════════════════════════════════════════════ */
+function initHeroBoard(){
+  const board=document.getElementById('heroBoardCSS');
+  if(!board) return;
+
+  // Starting position (row 0 = rank 8 = black back rank)
+  const POS=[
+    ['♜','♞','♝','♛','♚','♝','♞','♜'],
+    ['♟','♟','♟','♟','♟','♟','♟','♟'],
+    ['','','','','','','',''],
+    ['','','','','','','',''],
+    ['','','','','⚽','','',''],
+    ['','','','','','','',''],
+    ['♙','♙','♙','♙','♙','♙','♙','♙'],
+    ['♖','♘','♗','♕','♔','♗','♘','♖'],
+  ];
+  const BLACK='♜♞♝♛♚♟';
+  const GOAL_ROWS=[0,7];
+  const GOAL_COLS=[3,4];
+
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const cell=document.createElement('div');
+    const isLight=(r+c)%2===0;
+    cell.className='hbc '+(isLight?'l':'d');
+    if(GOAL_ROWS.includes(r)&&GOAL_COLS.includes(c)) cell.classList.add('gz-h');
+
+    const piece=POS[r][c];
+    if(piece){
+      const span=document.createElement('span');
+      const isBlack=BLACK.includes(piece);
+      span.className='hp '+(isBlack?'b':'w');
+      span.style.animationDelay=`-${((r*8+c)*0.22)%4}s`;
+      span.textContent=piece;
+      cell.appendChild(span);
+    }
+    board.appendChild(cell);
+  }
+
+  // Mouse parallax
+  let mx=0,my=0;
+  window.addEventListener('mousemove',e=>{
+    mx=(e.clientX/window.innerWidth-.5)*2;
+    my=(e.clientY/window.innerHeight-.5)*2;
+  });
+
+  let af=0,frame=0;
+  function tick(){
+    if(!document.getElementById('menuScreen')?.classList.contains('active')){cancelAnimationFrame(af);return;}
+    frame++;
+    const rx=52+my*6;
+    const rz=-18+mx*6;
+    const ty=Math.sin(frame*0.015)*18;
+    board.style.transform=`perspective(900px) rotateX(${rx}deg) rotateZ(${rz}deg) translateY(${-ty}px)`;
+    af=requestAnimationFrame(tick);
+  }
+  tick();
+
+  // Restart when returning to menu
+  const origGoMenu=window.goMenu;
+  window.goMenu=function(){
+    origGoMenu&&origGoMenu();
+    af=requestAnimationFrame(tick);
+  };
+}
+
+/* ─── Init ─── */
+window.addEventListener('DOMContentLoaded',()=>{
+  initHeroBoard();
+});
 </script>
 </body>
 </html>
