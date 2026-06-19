@@ -331,10 +331,10 @@ self.onmessage=function(e){
         mv=mediumBestMove(aiTeam);
       }
     } else if(aiDifficulty==='hard'){
-      const result=alphaBetaQ(5,-Infinity,Infinity,true,aiTeam);
+      const result=alphaBetaQ(4,-Infinity,Infinity,true,aiTeam);
       mv=result.move||(orderMoves(getAllMoves(aiTeam),aiTeam)[0]||null);
     } else {
-      mv=iterativeDeepen(aiTeam,5000);
+      mv=iterativeDeepen(aiTeam,1400);
       if(!mv)mv=orderMoves(getAllMoves(aiTeam),aiTeam)[0]||null;
     }
   } catch(err){

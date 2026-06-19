@@ -1089,7 +1089,7 @@ function runAI(){
   };
 
   // Small visual delay so the "AI thinking…" badge is visible before we fire
-  const delay={easy:300,medium:300,hard:200,master:80}[G.aiDifficulty]||300;
+  const delay={easy:200,medium:200,hard:150,master:80}[G.aiDifficulty]||200;
   setTimeout(()=>{ if(G.phase==='playing') worker.postMessage(payload); },delay);
 }
 
