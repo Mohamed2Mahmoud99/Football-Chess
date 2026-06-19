@@ -416,8 +416,8 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
     <div class="setup-sect">
       <div class="setup-lbl">AI Level</div>
       <div class="opt-row">
-        <button class="opt-btn sel" id="diffEasy" onclick="setDifficulty('easy')">Easy</button>
-        <button class="opt-btn" id="diffMedium" onclick="setDifficulty('medium')">Medium</button>
+        <button class="opt-btn sel" id="diffEasy" onclick="setDifficulty('easy')">Easy <span style="font-size:10px;opacity:.65">500</span></button>
+        <button class="opt-btn" id="diffMedium" onclick="setDifficulty('medium')">Medium <span style="font-size:10px;opacity:.65">1200</span></button>
         <button class="opt-btn" id="diffHard" onclick="setDifficulty('hard')">Hard <span style="font-size:10px;opacity:.65">2000</span></button>
         <button class="opt-btn" id="diffMaster" onclick="setDifficulty('master')">Master <span style="font-size:10px;opacity:.65">3000</span></button>
       </div>
@@ -1442,9 +1442,9 @@ function aiLogic(){
     return;
   }
 
-  // Medium: depth-1 greedy with 25% random blunder
+  // Medium: depth-1 greedy with 40% random blunder (ELO ~1200)
   if(G.aiDifficulty==='medium'){
-    if(Math.random()<0.25){
+    if(Math.random()<0.40){
       const all=getAllMoves(team);
       if(all.length){ const x=all[Math.floor(Math.random()*all.length)]; if(x.type==='pass') doPass(x.tr,x.tc); else doMove(x.fr,x.fc,x.tr,x.tc); return; }
     }
