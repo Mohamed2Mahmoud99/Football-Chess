@@ -370,7 +370,7 @@ function analyzePosition(board,ball,carrier,turn,playedMove){
 self.onmessage=function(e){
   // Analyze request
   if(e.data&&e.data.type==='analyze'){
-    const results=e.data.positions.map(pos=>analyzePosition(pos.board,pos.ball,pos.carrier,pos.turn,pos.move));
+    const results=e.data.positions.map(pos=>analyzePosition(pos.board,pos.ball,pos.carrier,pos.team,pos.move));
     self.postMessage({type:'analyze',results});
     return;
   }
