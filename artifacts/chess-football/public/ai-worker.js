@@ -314,7 +314,67 @@ function mediumBestMove(team){
   return bestMv;
 }
 
+/* ── Per-position analysis ── */
+function analyzePosition(board,ball,carrier,turn,playedMove){
+  G.board=board;G.ball=ball;G.carrier=carrier;G.turn=turn;
+  const team=turn,opp=team==='p1'?'p2':'p1';
+  const moves=getAllMoves(team);
+  if(!moves.length)return{cpl:0,classification:'best'};
+
+  // Depth-1 pass: find "obvious" best (used to detect brilliant moves)
+  let d1Best=-Infinity,d1Id=null;
+  for(const mv of moves){
+    const snap=cloneState();
+    const res=mv.type==='pass'?applyPassToState(mv.fr,mv.fc,mv.tr,mv.tc):applyMoveToState(mv.fr,mv.fc,mv.tr,mv.tc);
+    if(res===false){restoreState(snap);continue;}
+    const sc=(res==='goal'||res==='king')?99999:evaluate(team);
+    restoreState(snap);
+    if(sc>d1Best){d1Best=sc;d1Id={fr:mv.fr,fc:mv.fc,tr:mv.tr,tc:mv.tc,type:mv.type};}
+  }
+
+  // Depth-3 pass: move + depth-2 opponent response
+  let bestScore=-Infinity,playedScore=null,nonLosing=0;
+  for(const mv of moves){
+    const snap=cloneState();
+    const res=mv.type==='pass'?applyPassToState(mv.fr,mv.fc,mv.tr,mv.tc):applyMoveToState(mv.fr,mv.fc,mv.tr,mv.tc);
+    if(res===false){restoreState(snap);continue;}
+    let sc;
+    if(res==='goal'||res==='king') sc=99999;
+    else{const r2=alphaBetaQ(2,-Infinity,Infinity,true,opp);sc=-r2.score;}
+    restoreState(snap);
+    if(sc>-90000)nonLosing++;
+    if(sc>bestScore)bestScore=sc;
+    const isP=mv.fr===playedMove.fr&&mv.fc===playedMove.fc&&mv.tr===playedMove.tr&&mv.tc===playedMove.tc&&mv.type===playedMove.type;
+    if(isP)playedScore=sc;
+  }
+
+  if(playedScore===null)playedScore=bestScore;
+  const cpl=Math.max(0,bestScore-playedScore);
+  const isBest=cpl===0;
+  const isD1Best=d1Id&&playedMove.fr===d1Id.fr&&playedMove.fc===d1Id.fc&&playedMove.tr===d1Id.tr&&playedMove.tc===d1Id.tc;
+  const isOnly=nonLosing===1&&playedScore>-90000;
+
+  let classification;
+  if(isOnly) classification='only';
+  else if(isBest&&!isD1Best&&bestScore>d1Best+200) classification='brilliant';
+  else if(isBest) classification='best';
+  else if(cpl<=30) classification='excellent';
+  else if(cpl<=100) classification='good';
+  else if(cpl<=250) classification='inaccuracy';
+  else if(cpl<=500) classification='mistake';
+  else classification='blunder';
+
+  return{cpl,classification};
+}
+
 self.onmessage=function(e){
+  // Analyze request
+  if(e.data&&e.data.type==='analyze'){
+    const results=e.data.positions.map(pos=>analyzePosition(pos.board,pos.ball,pos.carrier,pos.turn,pos.move));
+    self.postMessage({type:'analyze',results});
+    return;
+  }
+
   const{board,ball,carrier,turn,aiTeam,aiDifficulty}=e.data;
   G.board=board;G.ball=ball;G.carrier=carrier;G.turn=turn;G.aiTeam=aiTeam;G.aiDifficulty=aiDifficulty;
 

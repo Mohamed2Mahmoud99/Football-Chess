@@ -368,6 +368,49 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
    CELL HOVER 3D
 ═══════════════════════════════ */
 .cell:hover::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.04);pointer-events:none;z-index:1}
+/* ═══════════════════════════════
+   ANALYSIS OVERLAY
+═══════════════════════════════ */
+#analysisOverlay{position:fixed;inset:0;background:#060604;z-index:300;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#analysisOverlay.active{display:flex}
+.an-wrap{max-width:720px;width:100%;margin:0 auto;padding:clamp(24px,5vh,48px) clamp(16px,4vw,32px) 64px}
+.an-title{font-family:var(--serif);font-size:clamp(20px,3.5vw,28px);color:var(--amber);text-align:center;letter-spacing:.1em;margin-bottom:4px}
+.an-subtitle{text-align:center;color:var(--dim);font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:28px}
+.an-section-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;margin-top:4px}
+.an-players{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-bottom:28px;align-items:center}
+.an-player{background:#0c0b08;border:1px solid var(--faint);border-radius:10px;padding:18px 16px;text-align:center}
+.an-player.p1{border-color:rgba(200,146,42,.35)}
+.an-player.p2{border-color:rgba(74,143,212,.35)}
+.an-player-icon{font-size:26px;margin-bottom:6px;line-height:1}
+.an-player-name{font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.an-player-elo{font-family:var(--serif);font-size:clamp(28px,5vw,40px);color:var(--off);line-height:1;margin-bottom:2px}
+.an-player-elo-lbl{font-size:10px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.an-player-acc{font-size:14px;font-weight:600;color:var(--amber)}
+.an-acc-bar{height:5px;background:var(--faint);border-radius:3px;overflow:hidden;margin:6px 0 4px}
+.an-acc-fill{height:100%;border-radius:3px}
+.an-vs{color:var(--faint);font-size:18px;text-align:center;font-family:var(--serif);padding:0 4px}
+.an-moves-header{display:grid;grid-template-columns:28px 1fr 1fr;gap:8px;padding:0 4px 8px;border-bottom:1px solid var(--faint);margin-bottom:4px;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em}
+.an-move-row{display:grid;grid-template-columns:28px 1fr 1fr;gap:8px;padding:5px 4px;border-radius:4px;align-items:center}
+.an-move-row:nth-child(even){background:rgba(255,255,255,.018)}
+.an-move-num{color:var(--faint);font-size:11px;font-variant-numeric:tabular-nums;padding-top:1px}
+.an-move-cell{display:flex;align-items:center;gap:6px;min-width:0}
+.an-move-notation{font-size:12px;color:var(--off);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.an-badge{font-size:10px;font-weight:800;padding:2px 5px;border-radius:3px;letter-spacing:.03em;flex-shrink:0;line-height:1.4}
+.an-stats{margin-top:4px;border:1px solid var(--faint);border-radius:8px;overflow:hidden}
+.an-stats-header{display:grid;grid-template-columns:1fr 44px 44px;gap:8px;padding:9px 14px;background:#0c0b08;border-bottom:1px solid var(--faint);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.an-stats-row{display:grid;grid-template-columns:1fr 44px 44px;gap:8px;padding:8px 14px;align-items:center}
+.an-stats-row+.an-stats-row{border-top:1px solid rgba(255,255,255,.04)}
+.an-stats-label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--off)}
+.an-stats-val{font-size:14px;font-weight:700;text-align:center}
+.an-stats-val.p1{color:#e8c86a}
+.an-stats-val.p2{color:#6aaff5}
+.an-btns{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.an-btns .btn{flex:1;min-width:100px}
+.an-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50vh;gap:0}
+.an-spinner{width:38px;height:38px;border:3px solid var(--faint);border-top-color:var(--amber);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-analyze{background:transparent;border:1px solid var(--faint);color:var(--dim);padding:10px 12px;border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:var(--sans);transition:border-color .15s,color .15s;width:100%;margin-top:10px;letter-spacing:.04em}
+.btn-analyze:hover{border-color:var(--amber);color:var(--amber)}
 </style>
 </head>
 <body>
@@ -483,8 +526,11 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
       <button class="btn btn-gold" style="flex:1" onclick="startGame(G.mode)">Play Again</button>
       <button class="btn btn-ghost" style="flex:1" onclick="goMenu()">Menu</button>
     </div>
+    <button class="btn-analyze" onclick="analyzeMatch()">🔍 Analyze Match</button>
   </div>
 </div>
+
+<div id="analysisOverlay"></div>
 
 <div id="rulesOverlay" class="overlay">
   <div class="modal">
@@ -553,7 +599,7 @@ let G={
   sel:null, moves:[], passMode:false,
   phase:'menu', aiOn:false, lastMove:null,
   humanTeam:'p1', aiTeam:'p2', aiDifficulty:'easy',
-  history:[]
+  history:[], moveHistory:[]
 };
 
 function getFormation(team){
@@ -917,7 +963,18 @@ function updateUndoBtn(){
   if(btn) btn.disabled=G.history.length===0;
 }
 
+function recordMove(move){
+  G.moveHistory.push({
+    team:G.turn,
+    board:G.board.map(row=>row.map(cell=>({piece:cell.piece?{...cell.piece}:null}))),
+    ball:{...G.ball},
+    carrier:G.carrier?{...G.carrier}:null,
+    move
+  });
+}
+
 function doMove(fr,fc,tr,tc){
+  recordMove({fr,fc,tr,tc,type:'move'});
   saveHistory();
   const pc=pieceAt(fr,fc);
   const target=pieceAt(tr,tc);
@@ -990,8 +1047,9 @@ function cancelPass(){
 }
 
 function doPass(tr,tc){
-  saveHistory();
   const{r:fr,c:fc}=G.carrier;
+  recordMove({fr,fc,tr,tc,type:'pass'});
+  saveHistory();
   const pc=pieceAt(fr,fc);
   const target=pieceAt(tr,tc);
 
@@ -1091,6 +1149,154 @@ function runAI(){
   // Small visual delay so the "AI thinking…" badge is visible before we fire
   const delay={easy:200,medium:200,hard:150,master:80}[G.aiDifficulty]||200;
   setTimeout(()=>{ if(G.phase==='playing') worker.postMessage(payload); },delay);
+}
+
+/* ══════════════════════════════════════════
+   MATCH ANALYSIS
+   ══════════════════════════════════════════ */
+const AN_FILES='abcdefgh';
+const AN_SYM_W={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙'};
+const AN_SYM_B={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const AN_BADGE={
+  brilliant:{label:'!!',bg:'#0d2b2e',color:'#00e5ff'},
+  best:     {label:'!', bg:'#0d2616',color:'#00e676'},
+  excellent:{label:'≈!',bg:'#172510',color:'#8bc34a'},
+  good:     {label:'•', bg:'#131f13',color:'#81c784'},
+  only:     {label:'□', bg:'#1a1a2e',color:'#7986cb'},
+  inaccuracy:{label:'?!',bg:'#2b2200',color:'#ffc107'},
+  mistake:  {label:'?', bg:'#2b1500',color:'#ff9800'},
+  blunder:  {label:'??',bg:'#2b0a00',color:'#f44336'},
+};
+const AN_WEIGHTS={brilliant:100,best:100,excellent:90,good:75,only:80,inaccuracy:50,mistake:25,blunder:0};
+const AN_CLS_ORDER=['brilliant','best','excellent','good','only','inaccuracy','mistake','blunder'];
+const AN_CLS_LABELS={brilliant:'Brilliant',best:'Best',excellent:'Excellent',good:'Good',only:'Only Move',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder'};
+
+function anBadge(cls){
+  const b=AN_BADGE[cls];if(!b)return'';
+  return`<span class="an-badge" style="background:${b.bg};color:${b.color}">${b.label}</span>`;
+}
+
+function anMoveNotation(pos){
+  const sym=pos.team==='p1'?AN_SYM_W:AN_SYM_B;
+  const pc=pos.board[pos.move.fr]?.[pos.move.fc]?.piece;
+  const s=pc?sym[pc.type]||'':'';
+  const dest=AN_FILES[pos.move.tc]+(8-pos.move.tr);
+  return pos.move.type==='pass'?`${s}⚽→${dest}`:`${s}${dest}`;
+}
+
+function anCalcStats(moves){
+  if(!moves.length)return{accuracy:100,elo:1200,counts:{}};
+  const counts={};
+  let wt=0;
+  moves.forEach(m=>{
+    counts[m.classification]=(counts[m.classification]||0)+1;
+    wt+=AN_WEIGHTS[m.classification]??50;
+  });
+  const acc=Math.round(wt/moves.length);
+  let elo;
+  if(acc>=95)elo=2800;
+  else if(acc>=90)elo=2400;
+  else if(acc>=85)elo=2000;
+  else if(acc>=78)elo=1700;
+  else if(acc>=70)elo=1400;
+  else if(acc>=60)elo=1100;
+  else if(acc>=50)elo=800;
+  else elo=600;
+  return{accuracy:acc,elo,counts};
+}
+
+function analyzeMatch(){
+  document.getElementById('goOverlay').classList.remove('active');
+  const overlay=document.getElementById('analysisOverlay');
+  const n=G.moveHistory.length;
+  overlay.innerHTML=`<div class="an-wrap"><div class="an-title">Match Analysis</div><div class="an-loading"><div class="an-spinner"></div><div style="color:var(--dim);font-size:13px">Analyzing ${n} move${n!==1?'s':''}…</div></div></div>`;
+  overlay.classList.add('active');
+
+  const worker=getAIWorker();
+  worker.onmessage=null;
+  worker.onmessage=function(ev){
+    if(ev.data&&ev.data.type==='analyze') renderAnalysis(ev.data.results);
+  };
+  worker.onerror=function(){
+    overlay.innerHTML=`<div class="an-wrap"><p style="color:var(--dim);text-align:center;padding:40px 0">Analysis failed.</p><div class="an-btns"><button class="btn btn-ghost" onclick="closeAnalysis()">Back</button></div></div>`;
+  };
+  worker.postMessage({type:'analyze',positions:G.moveHistory});
+}
+
+function renderAnalysis(results){
+  // Attach results to history entries
+  const tagged=G.moveHistory.map((pos,i)=>({...pos,...results[i]}));
+  const p1Moves=tagged.filter(m=>m.team==='p1');
+  const p2Moves=tagged.filter(m=>m.team==='p2');
+
+  const s1=anCalcStats(p1Moves);
+  const s2=anCalcStats(p2Moves);
+
+  // Move list (paired by turn index)
+  const pairs=Math.max(p1Moves.length,p2Moves.length);
+  let movesHtml='';
+  for(let i=0;i<pairs;i++){
+    const w=p1Moves[i],b=p2Moves[i];
+    const wCell=w?`<div class="an-move-cell"><span class="an-move-notation">${anMoveNotation(w)}</span>${anBadge(w.classification)}</div>`:`<div></div>`;
+    const bCell=b?`<div class="an-move-cell"><span class="an-move-notation">${anMoveNotation(b)}</span>${anBadge(b.classification)}</div>`:`<div></div>`;
+    movesHtml+=`<div class="an-move-row"><div class="an-move-num">${i+1}</div>${wCell}${bCell}</div>`;
+  }
+
+  // Stats table - only show rows with at least 1 move
+  let statsHtml='';
+  for(const cls of AN_CLS_ORDER){
+    const v1=s1.counts[cls]||0,v2=s2.counts[cls]||0;
+    if(!v1&&!v2)continue;
+    statsHtml+=`<div class="an-stats-row"><div class="an-stats-label">${anBadge(cls)}<span>${AN_CLS_LABELS[cls]}</span></div><div class="an-stats-val p1">${v1||'—'}</div><div class="an-stats-val p2">${v2||'—'}</div></div>`;
+  }
+
+  const overlay=document.getElementById('analysisOverlay');
+  overlay.innerHTML=`
+<div class="an-wrap">
+  <div class="an-title">Match Analysis</div>
+  <div class="an-subtitle">● ${G.moveHistory.length} moves analyzed</div>
+
+  <div class="an-players">
+    <div class="an-player p1">
+      <div class="an-player-icon">♕</div>
+      <div class="an-player-name">White</div>
+      <div class="an-player-elo">${s1.elo}</div>
+      <div class="an-player-elo-lbl">Est. ELO</div>
+      <div class="an-acc-bar"><div class="an-acc-fill" style="width:${s1.accuracy}%;background:linear-gradient(90deg,#c8922a,#e8b84a)"></div></div>
+      <div class="an-player-acc">${s1.accuracy}% accuracy</div>
+    </div>
+    <div class="an-vs">vs</div>
+    <div class="an-player p2">
+      <div class="an-player-icon">♛</div>
+      <div class="an-player-name">Black</div>
+      <div class="an-player-elo">${s2.elo}</div>
+      <div class="an-player-elo-lbl">Est. ELO</div>
+      <div class="an-acc-bar"><div class="an-acc-fill" style="width:${s2.accuracy}%;background:linear-gradient(90deg,#4a8fd4,#6aaff5)"></div></div>
+      <div class="an-player-acc">${s2.accuracy}% accuracy</div>
+    </div>
+  </div>
+
+  <div class="an-section-label">Move by Move</div>
+  <div class="an-moves-header"><div></div><div>♕ White</div><div>♛ Black</div></div>
+  <div>${movesHtml}</div>
+
+  <div class="an-section-label" style="margin-top:28px">Summary</div>
+  <div class="an-stats">
+    <div class="an-stats-header"><div>Classification</div><div style="text-align:center;color:#e8c86a">♕</div><div style="text-align:center;color:#6aaff5">♛</div></div>
+    ${statsHtml}
+  </div>
+
+  <div class="an-btns">
+    <button class="btn btn-gold" onclick="startGame(G.mode)">Play Again</button>
+    <button class="btn btn-ghost" onclick="closeAnalysis()">Back</button>
+    <button class="btn btn-ghost" onclick="goMenu()">Menu</button>
+  </div>
+</div>`;
+}
+
+function closeAnalysis(){
+  document.getElementById('analysisOverlay').classList.remove('active');
+  document.getElementById('goOverlay').classList.add('active');
 }
 
 /* ══════════════════════════════════════════
@@ -1607,7 +1813,7 @@ function setDifficulty(level){
 }
 
 function startGame(mode){
-  G.mode=mode; G.score={p1:0,p2:0}; G.turn='p1'; G.phase='playing'; G.aiOn=false; G.history=[];
+  G.mode=mode; G.score={p1:0,p2:0}; G.turn='p1'; G.phase='playing'; G.aiOn=false; G.history=[]; G.moveHistory=[];
   if(mode!=='vsAI'){ G.humanTeam='p1'; G.aiTeam='p2'; }
   document.getElementById('s1').textContent='0';
   document.getElementById('s2').textContent='0';
