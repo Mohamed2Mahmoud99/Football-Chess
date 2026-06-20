@@ -411,6 +411,25 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 @keyframes spin{to{transform:rotate(360deg)}}
 .btn-analyze{background:transparent;border:1px solid var(--faint);color:var(--dim);padding:10px 12px;border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:var(--sans);transition:border-color .15s,color .15s;width:100%;margin-top:10px;letter-spacing:.04em}
 .btn-analyze:hover{border-color:var(--amber);color:var(--amber)}
+/* ═══════════════════════════════
+   REVIEW PANEL
+═══════════════════════════════ */
+#reviewPanel{display:none;position:fixed;bottom:0;left:0;right:0;z-index:220;background:rgba(5,5,3,.97);border-top:1px solid var(--faint);backdrop-filter:blur(12px);padding:12px 56px 18px 16px}
+#reviewPanel.active{display:block}
+.rp-bar{height:2px;background:var(--faint);border-radius:1px;margin-bottom:12px;overflow:hidden}
+.rp-bar-fill{height:100%;background:var(--amber);border-radius:1px;transition:width .25s ease}
+.rp-main{display:flex;align-items:center;gap:8px}
+.rp-nav-btn{background:transparent;border:1px solid var(--faint);color:var(--dim);border-radius:6px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--sans);transition:border-color .15s,color .15s;flex-shrink:0;user-select:none}
+.rp-nav-btn:hover:not(:disabled){border-color:var(--amber);color:var(--amber)}
+.rp-nav-btn:disabled{opacity:.22;cursor:default}
+.rp-center{flex:1;text-align:center;min-width:0}
+.rp-counter{font-size:10px;color:var(--faint);letter-spacing:.15em;text-transform:uppercase;margin-bottom:5px}
+.rp-move-line{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.rp-notation{font-size:17px;color:var(--off);font-family:var(--serif)}
+.rp-exit-btn{position:absolute;top:50%;right:14px;transform:translateY(-50%);background:none;border:1px solid var(--faint);border-radius:5px;color:var(--faint);font-size:11px;cursor:pointer;font-family:var(--sans);padding:5px 8px;transition:border-color .15s,color .15s;white-space:nowrap}
+.rp-exit-btn:hover{border-color:var(--amber);color:var(--amber)}
+#gameScreen.reviewing .controls{pointer-events:none;opacity:.3}
+#gameScreen.reviewing .movelog{display:none}
 </style>
 </head>
 <body>
@@ -531,6 +550,22 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 </div>
 
 <div id="analysisOverlay"></div>
+
+<div id="reviewPanel">
+  <div class="rp-bar"><div class="rp-bar-fill" id="rpBarFill" style="width:0%"></div></div>
+  <div class="rp-main">
+    <button class="rp-nav-btn" id="rpPrev" onclick="reviewNav(-1)">← Prev</button>
+    <div class="rp-center">
+      <div class="rp-counter" id="rpCounter">Move 1 of 1</div>
+      <div class="rp-move-line">
+        <span class="rp-notation" id="rpNotation"></span>
+        <span id="rpBadge"></span>
+      </div>
+    </div>
+    <button class="rp-nav-btn" id="rpNext" onclick="reviewNav(1)">Next →</button>
+  </div>
+  <button class="rp-exit-btn" onclick="exitReview()">✕ Exit</button>
+</div>
 
 <div id="rulesOverlay" class="overlay">
   <div class="modal">
@@ -1226,6 +1261,7 @@ function analyzeMatch(){
 function renderAnalysis(results){
   // Attach results to history entries
   const tagged=G.moveHistory.map((pos,i)=>({...pos,...results[i]}));
+  _reviewData={tagged,index:0};
   const p1Moves=tagged.filter(m=>m.team==='p1');
   const p2Moves=tagged.filter(m=>m.team==='p2');
 
@@ -1288,7 +1324,7 @@ function renderAnalysis(results){
 
   <div class="an-btns">
     <button class="btn btn-gold" onclick="startGame(G.mode)">Play Again</button>
-    <button class="btn btn-ghost" onclick="closeAnalysis()">Back</button>
+    <button class="btn btn-ghost" onclick="startReview()">Review Match</button>
     <button class="btn btn-ghost" onclick="goMenu()">Menu</button>
   </div>
 </div>`;
@@ -1297,6 +1333,64 @@ function renderAnalysis(results){
 function closeAnalysis(){
   document.getElementById('analysisOverlay').classList.remove('active');
   document.getElementById('goOverlay').classList.add('active');
+}
+
+/* ── Match Review ── */
+let _reviewData=null;
+
+function startReview(){
+  if(!_reviewData||!_reviewData.tagged.length)return;
+  _reviewData.index=0;
+  document.getElementById('analysisOverlay').classList.remove('active');
+  document.getElementById('gameScreen').classList.add('active');
+  document.getElementById('gameScreen').classList.add('reviewing');
+  document.getElementById('reviewPanel').classList.add('active');
+  G.phase='review';
+  G.sel=null; G.moves=[];
+  _renderReviewStep();
+}
+
+function reviewNav(delta){
+  if(!_reviewData)return;
+  _reviewData.index=Math.max(0,Math.min(_reviewData.tagged.length-1,_reviewData.index+delta));
+  _renderReviewStep();
+}
+
+function _renderReviewStep(){
+  const idx=_reviewData.index;
+  const entry=_reviewData.tagged[idx];
+  const total=_reviewData.tagged.length;
+
+  G.board=entry.board.map(row=>row.map(cell=>({piece:cell.piece?{...cell.piece}:null})));
+  G.ball={...entry.ball};
+  G.carrier=entry.carrier?{...entry.carrier}:null;
+  G.turn=entry.team;
+  G.lastMove={fr:entry.move.fr,fc:entry.move.fc,tr:entry.move.tr,tc:entry.move.tc};
+  G.sel=null; G.moves=[];
+  render();
+
+  const tb=document.getElementById('tbadge');
+  tb.textContent=entry.team==='p1'?'♕ White played':'♛ Black played';
+  tb.className='tbadge '+(entry.team==='p1'?'p1':'p2');
+
+  const pct=Math.round(idx/(total-1||1)*100);
+  document.getElementById('rpBarFill').style.width=pct+'%';
+  document.getElementById('rpPrev').disabled=idx===0;
+  document.getElementById('rpNext').disabled=idx===total-1;
+  document.getElementById('rpCounter').textContent=`Move ${idx+1} of ${total}`;
+  document.getElementById('rpNotation').textContent=anMoveNotation(entry);
+  const cplStr=entry.cpl>0?` <span style="color:var(--faint);font-size:11px">-${entry.cpl}</span>`:'';
+  document.getElementById('rpBadge').innerHTML=
+    anBadge(entry.classification)+
+    `<span style="color:var(--dim);font-size:12px;margin-left:2px">${AN_CLS_LABELS[entry.classification]}</span>`+cplStr;
+}
+
+function exitReview(){
+  G.phase='gameover';
+  document.getElementById('reviewPanel').classList.remove('active');
+  document.getElementById('gameScreen').classList.remove('active');
+  document.getElementById('gameScreen').classList.remove('reviewing');
+  document.getElementById('analysisOverlay').classList.add('active');
 }
 
 /* ══════════════════════════════════════════
@@ -1788,6 +1882,10 @@ function showGameOver(){
 function showRules(){document.getElementById('rulesOverlay').classList.add('active');}
 
 function goMenu(){
+  document.getElementById('reviewPanel').classList.remove('active');
+  document.getElementById('gameScreen').classList.remove('reviewing');
+  document.getElementById('analysisOverlay').classList.remove('active');
+  _reviewData=null;
   ['goOverlay','rulesOverlay'].forEach(id=>document.getElementById(id).classList.remove('active'));
   const ga=document.getElementById('goalAnim');ga.classList.remove('active');ga.style.display='none';
   G.phase='menu'; G.aiOn=false;

@@ -340,7 +340,7 @@ function analyzePosition(board,ball,carrier,turn,playedMove){
     if(res===false){restoreState(snap);continue;}
     let sc;
     if(res==='goal'||res==='king') sc=99999;
-    else{const r2=alphaBetaQ(2,-Infinity,Infinity,true,opp);sc=-r2.score;}
+    else{const r2=alphaBetaQ(3,-Infinity,Infinity,true,opp);sc=-r2.score;}
     restoreState(snap);
     if(sc>-90000)nonLosing++;
     if(sc>bestScore)bestScore=sc;
