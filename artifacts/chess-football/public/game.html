@@ -843,7 +843,10 @@ function render(){
       if(G.carrier&&G.carrier.r===r&&G.carrier.c===c){
         const b=document.createElement('span');b.className='ball-badge';b.textContent='⚽';div.appendChild(b);
       }
-      div.addEventListener('click',()=>onClick(r,c));
+      div.addEventListener('click',()=>{
+        if(_blockNextClick){_blockNextClick=false;return;}
+        onClick(r,c);
+      });
       div.addEventListener('pointerdown',(e)=>onDragStart(e,r,c));
       bd.appendChild(div);
     }
@@ -853,6 +856,7 @@ function render(){
 
 /* ── Drag & Drop ── */
 let _drag={active:false,fr:-1,fc:-1,ghost:null,lastOver:null};
+let _blockNextClick=false;
 
 function onDragStart(e,r,c){
   if(G.aiOn||G.phase!=='playing') return;
@@ -863,6 +867,8 @@ function onDragStart(e,r,c){
   // Only drag own pieces
   if(!pc||pc.team!==team) return;
 
+  // Suppress the synthetic click event that mobile browsers fire after pointerdown
+  _blockNextClick=true;
   e.preventDefault();
   _drag.active=true; _drag.fr=r; _drag.fc=c;
   _drag.pointerId=e.pointerId;
