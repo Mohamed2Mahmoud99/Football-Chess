@@ -804,7 +804,7 @@ function buildLabels(flip){
 
 function render(){
   const bd=document.getElementById('board'); bd.innerHTML='';
-  const flip=(G.mode==='two'&&G.turn==='p2')||(G.mode==='vsAI'&&G.humanTeam==='p2')||(G.mode==='online'&&G_onlinePlayer==='p2');
+  const flip=(G.mode==='vsAI'&&G.humanTeam==='p2')||(G.mode==='online'&&G_onlinePlayer==='p2');
   bd.classList.toggle('flipped',flip);
   buildLabels(flip);
   for(let r=0;r<ROWS;r++){
