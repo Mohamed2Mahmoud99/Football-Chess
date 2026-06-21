@@ -150,11 +150,16 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 @keyframes bpulseF{0%,100%{transform:rotate(180deg) scale(1)}50%{transform:rotate(180deg) scale(1.15)}}
 
 /* 2-player local: pieces rotate so each player sees them right-side up on their turn */
-@keyframes localFlipIn{from{transform:rotate(0deg) scale(1.08)}to{transform:rotate(180deg) scale(1)}}
-@keyframes localFlipBack{from{transform:rotate(180deg) scale(1.08)}to{transform:rotate(0deg) scale(1)}}
-#board.local-p2 .pwrap,#board.local-p2 .ball-badge{transform:rotate(180deg);animation:localFlipIn .22s cubic-bezier(.4,0,.2,1)}
+/* Static — no animation, just keeps pieces at 180° during p2's turn */
+#board.local-p2 .pwrap,#board.local-p2 .ball-badge{transform:rotate(180deg)}
 #board.local-p2 .ball-loose{transform:rotate(180deg)}
-#board.local-p1 .pwrap{animation:localFlipBack .22s cubic-bezier(.4,0,.2,1)}
+/* Animated — only applied once when the turn switches TO p2 */
+@keyframes localFlipIn{from{transform:rotate(0deg) scale(1.08)}to{transform:rotate(180deg) scale(1)}}
+#board.local-p2-anim .pwrap,#board.local-p2-anim .ball-badge{transform:rotate(180deg);animation:localFlipIn .22s cubic-bezier(.4,0,.2,1)}
+#board.local-p2-anim .ball-loose{transform:rotate(180deg)}
+/* Animated — only applied once when the turn switches back TO p1 */
+@keyframes localFlipBack{from{transform:rotate(180deg) scale(1.08)}to{transform:rotate(0deg) scale(1)}}
+#board.local-p1-anim .pwrap{animation:localFlipBack .22s cubic-bezier(.4,0,.2,1)}
 
 .cell{position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:visible;transition:filter .08s}
 .cell.light{background:#e8e0c0}
@@ -814,18 +819,21 @@ function render(){
   const flip=(G.mode==='vsAI'&&G.humanTeam==='p2')||(G.mode==='online'&&G_onlinePlayer==='p2');
   bd.classList.toggle('flipped',flip);
 
-  // 2-player local: rotate pieces so each player sees them right-side up on their turn
+  // 2-player local: rotate pieces so each player sees them right-side up on their turn.
+  // Only animate on actual turn change — not on every render (selection, hints, etc.)
   if(G.mode==='two'){
-    const wasP2=bd.classList.contains('local-p2');
-    bd.classList.remove('local-p2','local-p1');
+    const prevTurn=_localLastRenderTurn;
+    const turnChanged=(prevTurn!==null&&prevTurn!==G.turn);
+    _localLastRenderTurn=G.turn;
+    bd.classList.remove('local-p2','local-p2-anim','local-p1-anim');
     if(G.turn==='p2'){
-      bd.classList.add('local-p2');
-    } else if(wasP2){
-      // Was p2, now p1 — animate back
-      bd.classList.add('local-p1');
+      bd.classList.add(turnChanged?'local-p2-anim':'local-p2');
+    } else if(turnChanged){
+      bd.classList.add('local-p1-anim');
     }
   } else {
-    bd.classList.remove('local-p2','local-p1');
+    bd.classList.remove('local-p2','local-p2-anim','local-p1-anim');
+    _localLastRenderTurn=null;
   }
 
   buildLabels(flip);
@@ -872,6 +880,7 @@ function render(){
 
 /* ── Drag & Drop ── */
 let _drag={active:false,fr:-1,fc:-1,ghost:null,lastOver:null};
+let _localLastRenderTurn=null;
 
 function onDragStart(e,r,c){
   if(G.aiOn||G.phase!=='playing') return;
@@ -2081,6 +2090,7 @@ function setDifficulty(level){
 }
 
 function startGame(mode){
+  _localLastRenderTurn=null;
   G.mode=mode; G.score={p1:0,p2:0}; G.turn='p1'; G.phase='playing'; G.aiOn=false; G.history=[]; G.moveHistory=[];
   if(mode!=='vsAI'){ G.humanTeam='p1'; G.aiTeam='p2'; }
   document.getElementById('s1').textContent='0';
