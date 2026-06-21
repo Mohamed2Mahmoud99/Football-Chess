@@ -843,11 +843,12 @@ function render(){
       if(G.carrier&&G.carrier.r===r&&G.carrier.c===c){
         const b=document.createElement('span');b.className='ball-badge';b.textContent='⚽';div.appendChild(b);
       }
-      div.addEventListener('click',()=>{
-        if(_blockNextClick){_blockNextClick=false;return;}
+      div.addEventListener('pointerdown',(e)=>onDragStart(e,r,c));
+      div.addEventListener('pointerup',()=>{
+        // Only handle as a tap if no drag is active (own pieces are handled by _onDragEnd)
+        if(_drag.active) return;
         onClick(r,c);
       });
-      div.addEventListener('pointerdown',(e)=>onDragStart(e,r,c));
       bd.appendChild(div);
     }
   }
@@ -856,7 +857,6 @@ function render(){
 
 /* ── Drag & Drop ── */
 let _drag={active:false,fr:-1,fc:-1,ghost:null,lastOver:null};
-let _blockNextClick=false;
 
 function onDragStart(e,r,c){
   if(G.aiOn||G.phase!=='playing') return;
@@ -867,14 +867,16 @@ function onDragStart(e,r,c){
   // Only drag own pieces
   if(!pc||pc.team!==team) return;
 
-  // Suppress the synthetic click event that mobile browsers fire after pointerdown
-  _blockNextClick=true;
   e.preventDefault();
   _drag.active=true; _drag.fr=r; _drag.fc=c;
   _drag.pointerId=e.pointerId;
 
-  // First: select the piece via onClick so hints appear
-  onClick(r,c);
+  // Directly set selection state and render hints — do NOT go through onClick
+  // to avoid any event double-firing issues on mobile.
+  G.sel={r,c};
+  G.moves=computeMoves(r,c);
+  if(G.passMode){cancelPass();}
+  render();
 
   // Find the actual piece element on the board and lift it (no duplicate/clone)
   const cellEl=document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
@@ -941,10 +943,9 @@ function _onDragEnd(e){
   const hit=_cellFromPoint(e.clientX,e.clientY);
   if(hit){
     // If lifted and dropped on the same cell it came from, it was a tap not a drag.
-    // onDragStart already selected the piece — just re-render to put the piece back
-    // in its cell and leave the selection intact.
+    // Call onClick to properly handle selection (it also calls render).
     if(hit.r===originR&&hit.c===originC){
-      render();
+      onClick(originR,originC);
       return;
     }
     const isValid=G.moves.some(m=>m.r===hit.r&&m.c===hit.c);
