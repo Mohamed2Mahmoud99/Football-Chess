@@ -1328,12 +1328,20 @@ function analyzeMatch(){
   document.getElementById('goOverlay').classList.remove('active');
   const overlay=document.getElementById('analysisOverlay');
   const n=G.moveHistory.length;
-  overlay.innerHTML=`<div class="an-wrap"><div class="an-title">Match Analysis</div><div class="an-loading"><div class="an-spinner"></div><div style="color:var(--dim);font-size:13px">Analyzing ${n} move${n!==1?'s':''}…</div></div></div>`;
+  overlay.innerHTML=`<div class="an-wrap"><div class="an-title">Match Analysis</div><div class="an-loading"><div class="an-spinner"></div><div style="color:var(--dim);font-size:13px">Analyzing ${n} move${n!==1?'s':''}…</div><div style="margin-top:14px;width:220px;background:rgba(255,255,255,0.08);border-radius:6px;overflow:hidden;height:6px"><div id="anProgressBar" style="height:6px;width:0%;background:linear-gradient(90deg,#c8922a,#e8b84a);border-radius:6px;transition:width 0.2s ease"></div></div><div id="anProgressLabel" style="color:var(--dim);font-size:11px;margin-top:6px">0 / ${n}</div></div></div>`;
   overlay.classList.add('active');
 
   const worker=getAIWorker();
   worker.onmessage=null;
   worker.onmessage=function(ev){
+    if(ev.data&&ev.data.type==='analyze_progress'){
+      const bar=document.getElementById('anProgressBar');
+      const lbl=document.getElementById('anProgressLabel');
+      const pct=Math.round(ev.data.done/ev.data.total*100);
+      if(bar)bar.style.width=pct+'%';
+      if(lbl)lbl.textContent=ev.data.done+' / '+ev.data.total;
+      return;
+    }
     if(ev.data&&ev.data.type==='analyze') renderAnalysis(ev.data.results);
   };
   worker.onerror=function(){

@@ -318,34 +318,35 @@ function mediumBestMove(team){
 function analyzePosition(board,ball,carrier,turn,playedMove){
   G.board=board;G.ball=ball;G.carrier=carrier;G.turn=turn;
   const team=turn,opp=team==='p1'?'p2':'p1';
-  const moves=getAllMoves(team);
+  // Order moves upfront so alpha-beta pruning works better across the depth-2 search
+  const moves=orderMoves(getAllMoves(team),team);
   if(!moves.length)return{cpl:0,classification:'best'};
 
-  // Depth-1 pass: find "obvious" best (used to detect brilliant moves)
-  let d1Best=-Infinity,d1Id=null;
-  for(const mv of moves){
-    const snap=cloneState();
-    const res=mv.type==='pass'?applyPassToState(mv.fr,mv.fc,mv.tr,mv.tc):applyMoveToState(mv.fr,mv.fc,mv.tr,mv.tc);
-    if(res===false){restoreState(snap);continue;}
-    const sc=(res==='goal'||res==='king')?99999:evaluate(team);
-    restoreState(snap);
-    if(sc>d1Best){d1Best=sc;d1Id={fr:mv.fr,fc:mv.fc,tr:mv.tr,tc:mv.tc,type:mv.type};}
-  }
-
-  // Depth-3 pass: move + depth-2 opponent response
+  // Single combined pass: compute depth-1 "obvious" eval AND depth-2 opponent response together
   let bestScore=-Infinity,playedScore=null,nonLosing=0;
+  let d1Best=-Infinity,d1Id=null;
+
   for(const mv of moves){
     const snap=cloneState();
     const res=mv.type==='pass'?applyPassToState(mv.fr,mv.fc,mv.tr,mv.tc):applyMoveToState(mv.fr,mv.fc,mv.tr,mv.tc);
     if(res===false){restoreState(snap);continue;}
-    let sc;
-    if(res==='goal'||res==='king') sc=99999;
-    else{const r2=alphaBetaQ(3,-Infinity,Infinity,true,opp);sc=-r2.score;}
+    let sc,d1sc;
+    if(res==='goal'||res==='king'){
+      sc=99999;d1sc=99999;
+    } else {
+      d1sc=evaluate(team);
+      // Depth-2 opponent response (was depth-3; ~20x faster, still strong classification)
+      const r2=alphaBetaQ(2,-Infinity,Infinity,true,opp);
+      sc=-r2.score;
+    }
     restoreState(snap);
+    if(d1sc>d1Best){d1Best=d1sc;d1Id={fr:mv.fr,fc:mv.fc,tr:mv.tr,tc:mv.tc,type:mv.type};}
     if(sc>-90000)nonLosing++;
     if(sc>bestScore)bestScore=sc;
     const isP=mv.fr===playedMove.fr&&mv.fc===playedMove.fc&&mv.tr===playedMove.tr&&mv.tc===playedMove.tc&&mv.type===playedMove.type;
     if(isP)playedScore=sc;
+    // Early exit once we know best and played scores (goal found for both)
+    if(bestScore>=99999&&playedScore!==null)break;
   }
 
   if(playedScore===null)playedScore=bestScore;
@@ -370,7 +371,17 @@ function analyzePosition(board,ball,carrier,turn,playedMove){
 self.onmessage=function(e){
   // Analyze request
   if(e.data&&e.data.type==='analyze'){
-    const results=e.data.positions.map(pos=>analyzePosition(pos.board,pos.ball,pos.carrier,pos.team,pos.move));
+    const positions=e.data.positions;
+    const total=positions.length;
+    const results=[];
+    for(let i=0;i<total;i++){
+      const pos=positions[i];
+      results.push(analyzePosition(pos.board,pos.ball,pos.carrier,pos.team,pos.move));
+      // Send progress every 3 positions so the UI stays responsive
+      if((i+1)%3===0||(i+1)===total){
+        self.postMessage({type:'analyze_progress',done:i+1,total});
+      }
+    }
     self.postMessage({type:'analyze',results});
     return;
   }
