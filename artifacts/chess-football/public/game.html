@@ -936,9 +936,17 @@ function _onDragMove(e){
 }
 
 function _onDragEnd(e){
+  const originR=_drag.fr, originC=_drag.fc;
   _cleanup();
   const hit=_cellFromPoint(e.clientX,e.clientY);
   if(hit){
+    // If lifted and dropped on the same cell it came from, it was a tap not a drag.
+    // onDragStart already selected the piece — just re-render to put the piece back
+    // in its cell and leave the selection intact.
+    if(hit.r===originR&&hit.c===originC){
+      render();
+      return;
+    }
     const isValid=G.moves.some(m=>m.r===hit.r&&m.c===hit.c);
     if(isValid){
       // Trigger the move: piece is already selected, so onClick on target executes it
