@@ -149,6 +149,13 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 #board.flipped .ball-loose{animation:bpulseF 1.4s ease-in-out infinite}
 @keyframes bpulseF{0%,100%{transform:rotate(180deg) scale(1)}50%{transform:rotate(180deg) scale(1.15)}}
 
+/* 2-player local: pieces rotate so each player sees them right-side up on their turn */
+@keyframes localFlipIn{from{transform:rotate(0deg) scale(1.08)}to{transform:rotate(180deg) scale(1)}}
+@keyframes localFlipBack{from{transform:rotate(180deg) scale(1.08)}to{transform:rotate(0deg) scale(1)}}
+#board.local-p2 .pwrap,#board.local-p2 .ball-badge{transform:rotate(180deg);animation:localFlipIn .22s cubic-bezier(.4,0,.2,1)}
+#board.local-p2 .ball-loose{transform:rotate(180deg)}
+#board.local-p1 .pwrap{animation:localFlipBack .22s cubic-bezier(.4,0,.2,1)}
+
 .cell{position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:visible;transition:filter .08s}
 .cell.light{background:#e8e0c0}
 .cell.dark{background:#5a8830}
@@ -806,6 +813,21 @@ function render(){
   const bd=document.getElementById('board'); bd.innerHTML='';
   const flip=(G.mode==='vsAI'&&G.humanTeam==='p2')||(G.mode==='online'&&G_onlinePlayer==='p2');
   bd.classList.toggle('flipped',flip);
+
+  // 2-player local: rotate pieces so each player sees them right-side up on their turn
+  if(G.mode==='two'){
+    const wasP2=bd.classList.contains('local-p2');
+    bd.classList.remove('local-p2','local-p1');
+    if(G.turn==='p2'){
+      bd.classList.add('local-p2');
+    } else if(wasP2){
+      // Was p2, now p1 — animate back
+      bd.classList.add('local-p1');
+    }
+  } else {
+    bd.classList.remove('local-p2','local-p1');
+  }
+
   buildLabels(flip);
   for(let r=0;r<ROWS;r++){
     for(let c=0;c<COLS;c++){
