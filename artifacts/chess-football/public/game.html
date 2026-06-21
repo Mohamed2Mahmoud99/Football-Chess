@@ -1282,13 +1282,12 @@ const AN_BADGE={
   excellent:{label:'≈!',bg:'#172510',color:'#8bc34a'},
   good:     {label:'•', bg:'#131f13',color:'#81c784'},
   only:     {label:'□', bg:'#1a1a2e',color:'#7986cb'},
-  inaccuracy:{label:'?!',bg:'#2b2200',color:'#ffc107'},
-  mistake:  {label:'?', bg:'#2b1500',color:'#ff9800'},
+  miss:     {label:'?', bg:'#2b1500',color:'#ff9800'},
   blunder:  {label:'??',bg:'#2b0a00',color:'#f44336'},
 };
-const AN_WEIGHTS={brilliant:100,best:100,excellent:90,good:75,only:80,inaccuracy:50,mistake:25,blunder:0};
-const AN_CLS_ORDER=['brilliant','best','excellent','good','only','inaccuracy','mistake','blunder'];
-const AN_CLS_LABELS={brilliant:'Brilliant',best:'Best',excellent:'Excellent',good:'Good',only:'Only Move',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder'};
+const AN_WEIGHTS={brilliant:100,best:100,excellent:90,good:75,only:80,miss:20,blunder:0};
+const AN_CLS_ORDER=['brilliant','best','excellent','good','only','miss','blunder'];
+const AN_CLS_LABELS={brilliant:'Brilliant',best:'Best',excellent:'Excellent',good:'Good',only:'Only Move',miss:'Miss',blunder:'Blunder'};
 
 function anBadge(cls){
   const b=AN_BADGE[cls];if(!b)return'';

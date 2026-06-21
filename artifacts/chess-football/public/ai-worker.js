@@ -324,7 +324,7 @@ function analyzePosition(board,ball,carrier,turn,playedMove){
 
   // Single combined pass: compute depth-1 "obvious" eval AND depth-2 opponent response together
   let bestScore=-Infinity,playedScore=null,nonLosing=0;
-  let d1Best=-Infinity,d1Id=null;
+  let d1Best=-Infinity,playedD1sc=null;
 
   for(const mv of moves){
     const snap=cloneState();
@@ -335,35 +335,59 @@ function analyzePosition(board,ball,carrier,turn,playedMove){
       sc=99999;d1sc=99999;
     } else {
       d1sc=evaluate(team);
-      // Depth-2 opponent response (was depth-3; ~20x faster, still strong classification)
+      // Depth-2 opponent response
       const r2=alphaBetaQ(2,-Infinity,Infinity,true,opp);
       sc=-r2.score;
     }
     restoreState(snap);
-    if(d1sc>d1Best){d1Best=d1sc;d1Id={fr:mv.fr,fc:mv.fc,tr:mv.tr,tc:mv.tc,type:mv.type};}
+    if(d1sc>d1Best)d1Best=d1sc;
     if(sc>-90000)nonLosing++;
     if(sc>bestScore)bestScore=sc;
     const isP=mv.fr===playedMove.fr&&mv.fc===playedMove.fc&&mv.tr===playedMove.tr&&mv.tc===playedMove.tc&&mv.type===playedMove.type;
-    if(isP)playedScore=sc;
+    if(isP){playedScore=sc;playedD1sc=d1sc;}
     // Early exit once we know best and played scores (goal found for both)
     if(bestScore>=99999&&playedScore!==null)break;
   }
 
   if(playedScore===null)playedScore=bestScore;
+  if(playedD1sc===null)playedD1sc=d1Best;
   const cpl=Math.max(0,bestScore-playedScore);
-  const isBest=cpl===0;
-  const isD1Best=d1Id&&playedMove.fr===d1Id.fr&&playedMove.fc===d1Id.fc&&playedMove.tr===d1Id.tr&&playedMove.tc===d1Id.tc;
+
+  // ── Classification definitions ──────────────────────────────────────────
+  // ONLY: the sole non-losing option — must play it to stay winning/drawing
   const isOnly=nonLosing===1&&playedScore>-90000;
 
+  // BRILLIANT: sacrifices a piece (looks bad at depth-1) but IS the engine's
+  // best move at depth-2 — trading material for a positional/tactical gain
+  const isSacrifice=playedD1sc<d1Best-100&&d1Best>0;
+  const isBrilliant=cpl<=10&&isSacrifice;
+
+  // BEST: the single optimal move in the position (not a sacrifice)
+  const isBest=cpl<=10;
+
+  // EXCELLENT: very close to best, almost no loss of advantage
+  const isExcellent=cpl<=60;
+
+  // GOOD: a reasonable move but clearly not the best available
+  const isGood=cpl<=180;
+
+  // BLUNDER: you were about to win (bestScore ≥ 200) and threw it away with
+  // a very bad move (cpl ≥ 350) — from winning to bad in one move
+  const isBlunder=cpl>=350&&bestScore>=200;
+
+  // MISS: you missed a move that gives a clear advantage (bestScore ≥ 100)
+  // but played something significantly worse — squandered an opportunity
+  const isMiss=cpl>=150&&bestScore>=100;
+
   let classification;
-  if(isOnly) classification='only';
-  else if(isBest&&!isD1Best&&bestScore>d1Best+200) classification='brilliant';
-  else if(isBest) classification='best';
-  else if(cpl<=30) classification='excellent';
-  else if(cpl<=100) classification='good';
-  else if(cpl<=250) classification='inaccuracy';
-  else if(cpl<=500) classification='mistake';
-  else classification='blunder';
+  if(isOnly)        classification='only';
+  else if(isBrilliant) classification='brilliant';
+  else if(isBest)   classification='best';
+  else if(isExcellent) classification='excellent';
+  else if(isGood)   classification='good';
+  else if(isBlunder) classification='blunder';
+  else if(isMiss)   classification='miss';
+  else              classification='good';
 
   return{cpl,classification};
 }
