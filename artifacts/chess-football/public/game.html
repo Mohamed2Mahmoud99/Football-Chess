@@ -100,6 +100,13 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 .btn-blue:hover{border-color:#3a3830;background:rgba(255,255,255,.04)}
 .btn-ghost{background:transparent;color:var(--dim);border:none;font-size:11px;padding:14px 20px;letter-spacing:.8px;font-weight:500}
 .btn-ghost:hover{color:var(--off)}
+.btn-online{background:linear-gradient(135deg,#7c3aed 0%,#4c1d95 100%);color:#fff;box-shadow:0 4px 20px rgba(124,58,237,.25)}
+.btn-online:hover{background:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 100%);box-shadow:0 6px 28px rgba(124,58,237,.35);transform:translateY(-1px)}
+.btn-online:active{transform:scale(.97) translateY(0)}
+.ol-link-box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;font-family:monospace;font-size:11px;color:var(--dim);word-break:break-all;margin:16px 0;text-align:left;line-height:1.5}
+.ol-status{text-align:center;color:var(--dim);font-size:12px;margin-top:12px;letter-spacing:.4px}
+.ol-connected{color:#4caf50!important}
+.ol-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
 
 /* ═══════════════════════════════
    GAME SCREEN
@@ -456,9 +463,42 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
       <div class="menu-btns">
         <button class="btn btn-gold" onclick="showSetup()">⚡ vs AI</button>
         <button class="btn btn-blue" onclick="startGame('two')">⚽ 2 Players — Local</button>
+        <button class="btn btn-online" onclick="showOnline()">🌐 2 Players — Online</button>
         <button class="btn btn-ghost" onclick="showRules()">How to Play</button>
       </div>
       <div class="menu-foot">Inspired by chessfootball.app</div>
+    </div>
+  </div>
+</div>
+
+<div id="onlineScreen" class="screen">
+  <div class="setup-inner">
+    <div class="setup-nav"><button onclick="goMenu()">Back</button></div>
+    <div class="setup-title">Online Match</div>
+
+    <div id="olCreate">
+      <div class="setup-sub">Create a private room and share the link with a friend to play together.</div>
+      <div class="menu-btns" style="margin-top:28px">
+        <button class="btn btn-online" onclick="createOnlineRoom()">Create Room</button>
+        <button class="btn btn-ghost" onclick="goMenu()">← Back</button>
+      </div>
+    </div>
+
+    <div id="olJoin" style="display:none">
+      <div class="setup-sub">Your friend invited you to play Chess Football online!</div>
+      <div class="menu-btns" style="margin-top:28px">
+        <button class="btn btn-online" onclick="joinOnlineRoom()">Join Game</button>
+        <button class="btn btn-ghost" onclick="goMenu()">← Back</button>
+      </div>
+    </div>
+
+    <div id="olWaiting" style="display:none">
+      <div class="setup-sub" id="olWaitTitle">Share this link with your friend:</div>
+      <div class="ol-link-box" id="olLinkText"></div>
+      <div class="menu-btns" style="margin-top:0">
+        <button class="btn btn-online" id="olCopyBtn" onclick="copyOnlineLink()">Copy Link</button>
+      </div>
+      <div class="ol-status" id="olStatus">⏳ Waiting for opponent to join…</div>
     </div>
   </div>
 </div>
@@ -771,7 +811,7 @@ function buildLabels(flip){
 
 function render(){
   const bd=document.getElementById('board'); bd.innerHTML='';
-  const flip=(G.mode==='two'&&G.turn==='p2')||(G.mode==='vsAI'&&G.humanTeam==='p2');
+  const flip=(G.mode==='two'&&G.turn==='p2')||(G.mode==='vsAI'&&G.humanTeam==='p2')||(G.mode==='online'&&G_onlinePlayer==='p2');
   bd.classList.toggle('flipped',flip);
   buildLabels(flip);
   for(let r=0;r<ROWS;r++){
@@ -817,6 +857,7 @@ let _drag={active:false,fr:-1,fc:-1,ghost:null,lastOver:null};
 function onDragStart(e,r,c){
   if(G.aiOn||G.phase!=='playing') return;
   if(G.turn===G.aiTeam&&G.mode==='vsAI') return;
+  if(G.mode==='online'&&G.turn!==G_onlinePlayer) return;
   const team=G.turn;
   const pc=pieceAt(r,c);
   // Only drag own pieces
@@ -922,6 +963,7 @@ function _cleanup(){
 function onClick(r,c){
   if(G.aiOn||G.phase!=='playing') return;
   if(G.turn===G.aiTeam&&G.mode==='vsAI') return;
+  if(G.mode==='online'&&G.turn!==G_onlinePlayer) return;
   const team=G.turn;
 
   if(G.passMode){
@@ -1009,6 +1051,7 @@ function recordMove(move){
 }
 
 function doMove(fr,fc,tr,tc){
+  if(G.mode==='online'&&!G._onlineApplying) _sendOnline({type:'move',fr,fc,tr,tc});
   recordMove({fr,fc,tr,tc,type:'move'});
   saveHistory();
   const pc=pieceAt(fr,fc);
@@ -1064,6 +1107,7 @@ function moveBallWithCarrier(fr,fc,tr,tc){
 function togglePass(){
   if(G.aiOn||G.phase!=='playing') return;
   if(G.turn===G.aiTeam&&G.mode==='vsAI') return;
+  if(G.mode==='online'&&G.turn!==G_onlinePlayer) return;
   if(!G.carrier) return;
   if(teamAt(G.carrier.r,G.carrier.c)!==G.turn) return;
 
@@ -1083,6 +1127,7 @@ function cancelPass(){
 
 function doPass(tr,tc){
   const{r:fr,c:fc}=G.carrier;
+  if(G.mode==='online'&&!G._onlineApplying) _sendOnline({type:'pass',fr,fc,tr,tc});
   recordMove({fr,fc,tr,tc,type:'pass'});
   saveHistory();
   const pc=pieceAt(fr,fc);
@@ -1882,6 +1927,9 @@ function showGameOver(){
 function showRules(){document.getElementById('rulesOverlay').classList.add('active');}
 
 function goMenu(){
+  if(G_ws){try{G_ws.close();}catch(e){}G_ws=null;}
+  G_onlineRoomId=null; G_onlinePlayer=null; G._onlineApplying=false;
+  document.getElementById('onlineScreen').classList.remove('active');
   document.getElementById('reviewPanel').classList.remove('active');
   document.getElementById('gameScreen').classList.remove('reviewing');
   document.getElementById('analysisOverlay').classList.remove('active');
@@ -1892,6 +1940,98 @@ function goMenu(){
   document.getElementById('menuScreen').classList.add('active');
   document.getElementById('setupScreen').classList.remove('active');
   document.getElementById('gameScreen').classList.remove('active');
+}
+
+/* ── Online Multiplayer ── */
+let G_ws=null,G_onlineRoomId=null,G_onlinePlayer=null;
+G._onlineApplying=false;
+
+function showOnline(){
+  const roomId=new URLSearchParams(location.search).get('room');
+  document.getElementById('menuScreen').classList.remove('active');
+  document.getElementById('onlineScreen').classList.add('active');
+  document.getElementById('olCreate').style.display='';
+  document.getElementById('olJoin').style.display='none';
+  document.getElementById('olWaiting').style.display='none';
+  if(roomId){
+    G_onlineRoomId=roomId;
+    document.getElementById('olCreate').style.display='none';
+    document.getElementById('olJoin').style.display='';
+  }
+}
+
+async function createOnlineRoom(){
+  const createBtn=document.querySelector('#olCreate .btn-online');
+  if(createBtn){createBtn.disabled=true;createBtn.textContent='Creating…';}
+  try{
+    const res=await fetch('/api/rooms',{method:'POST'});
+    const{roomId}=await res.json();
+    G_onlineRoomId=roomId; G_onlinePlayer='p1';
+    const link=`${location.origin}${location.pathname}?room=${roomId}`;
+    document.getElementById('olLinkText').textContent=link;
+    document.getElementById('olCreate').style.display='none';
+    document.getElementById('olWaiting').style.display='';
+    document.getElementById('olWaitTitle').textContent='Share this link with your friend:';
+    document.getElementById('olStatus').textContent='⏳ Waiting for opponent to join…';
+    document.getElementById('olStatus').className='ol-status';
+    _connectOnlineWs('p1');
+  }catch(err){
+    if(createBtn){createBtn.disabled=false;createBtn.textContent='Create Room';}
+    alert('Could not create room. Please try again.');
+  }
+}
+
+function joinOnlineRoom(){
+  G_onlinePlayer='p2';
+  document.getElementById('olJoin').style.display='none';
+  document.getElementById('olWaiting').style.display='';
+  document.getElementById('olWaitTitle').textContent='Connecting to game…';
+  document.getElementById('olStatus').textContent='⏳ Connecting…';
+  document.getElementById('olStatus').className='ol-status';
+  _connectOnlineWs('p2');
+}
+
+function _connectOnlineWs(player){
+  const proto=location.protocol==='https:'?'wss:':'ws:';
+  const ws=new WebSocket(`${proto}//${location.host}/api/ws?room=${G_onlineRoomId}&player=${player}`);
+  G_ws=ws;
+  ws.onmessage=function(e){
+    const msg=JSON.parse(e.data);
+    if(msg.type==='waiting'){
+      const st=document.getElementById('olStatus');
+      if(st)st.textContent='⏳ Waiting for opponent to join…';
+    } else if(msg.type==='start'){
+      G_onlinePlayer=msg.yourTeam;
+      document.getElementById('onlineScreen').classList.remove('active');
+      startGame('online');
+    } else if(msg.type==='move'){
+      G._onlineApplying=true; doMove(msg.fr,msg.fc,msg.tr,msg.tc); G._onlineApplying=false;
+    } else if(msg.type==='pass'){
+      G._onlineApplying=true; doPass(msg.tr,msg.tc); G._onlineApplying=false;
+    } else if(msg.type==='opponent_disconnected'){
+      if(G.phase==='playing'){alert('Your opponent disconnected.');goMenu();}
+    }
+  };
+  ws.onerror=function(){
+    const st=document.getElementById('olStatus');
+    if(st)st.textContent='❌ Connection failed. Try refreshing the page.';
+  };
+  ws.onclose=function(){
+    if(G.phase==='playing'&&G.mode==='online'){alert('Connection lost. Returning to menu.');goMenu();}
+  };
+}
+
+function copyOnlineLink(){
+  const text=document.getElementById('olLinkText').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById('olCopyBtn');
+    btn.textContent='✓ Copied!';
+    setTimeout(()=>{btn.textContent='Copy Link';},2000);
+  });
+}
+
+function _sendOnline(msg){
+  if(G_ws&&G_ws.readyState===WebSocket.OPEN)G_ws.send(JSON.stringify(msg));
 }
 
 function showSetup(){
