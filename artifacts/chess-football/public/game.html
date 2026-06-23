@@ -254,6 +254,7 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
    DRAG
 ═══════════════════════════════ */
 .pwrap.lifted{position:fixed;pointer-events:none;z-index:9999;opacity:.95;transform:scale(1.18)!important;filter:drop-shadow(0 12px 28px rgba(0,0,0,.9));transition:none!important}
+.pwrap.drag-origin{opacity:.25;pointer-events:none}
 .cell.dg-over{outline:3px solid rgba(240,232,64,.9);outline-offset:-3px;background:rgba(240,232,64,.15)!important}
 
 /* ═══════════════════════════════
@@ -879,43 +880,58 @@ function render(){
 }
 
 /* ── Drag & Drop ── */
-let _drag={active:false,fr:-1,fc:-1,ghost:null,lastOver:null};
+let _drag={active:false,fr:-1,fc:-1,ghost:null,origEl:null,size:50,lastOver:null};
 let _localLastRenderTurn=null;
 
 function onDragStart(e,r,c){
+  // Prevent double-firing on rapid taps or multi-touch
+  if(_drag.active) return;
   if(G.aiOn||G.phase!=='playing') return;
   if(G.turn===G.aiTeam&&G.mode==='vsAI') return;
   if(G.mode==='online'&&G.turn!==G_onlinePlayer) return;
   const team=G.turn;
   const pc=pieceAt(r,c);
-  // Only drag own pieces
   if(!pc||pc.team!==team) return;
 
   e.preventDefault();
-  _drag.active=true; _drag.fr=r; _drag.fc=c;
-  _drag.pointerId=e.pointerId;
 
-  // Directly set selection state and render hints — do NOT go through onClick
-  // to avoid any event double-firing issues on mobile.
+  // Set state and render hints first
   G.sel={r,c};
   G.moves=computeMoves(r,c);
   if(G.passMode){cancelPass();}
   render();
 
-  // Find the actual piece element on the board and lift it (no duplicate/clone)
+  // Find piece element in the freshly-rendered board
   const cellEl=document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
   const pieceEl=cellEl?cellEl.querySelector('.pwrap'):null;
+
+  // KEY FIX: CLONE the piece as the floating ghost instead of moving the actual
+  // element out of the DOM. Removing the element during pointerdown breaks
+  // mobile browsers — they can't deliver pointerup to document when the target
+  // element has been removed, so _onDragEnd never fires and the ghost leaks.
   if(pieceEl){
     const rect=pieceEl.getBoundingClientRect();
     _drag.size=Math.max(rect.width,rect.height);
-    pieceEl.classList.add('lifted');
-    pieceEl.style.width=rect.width+'px';
-    pieceEl.style.height=rect.height+'px';
-    document.body.appendChild(pieceEl); // re-parent so it floats above everything
-    _drag.ghost=pieceEl;
+
+    // Clone for ghost — keep original in place, just dimmed
+    const clone=pieceEl.cloneNode(true);
+    clone.classList.add('lifted');
+    clone.style.position='fixed';
+    clone.style.width=rect.width+'px';
+    clone.style.height=rect.height+'px';
+    clone.style.pointerEvents='none';
+    document.body.appendChild(clone);
+    _drag.ghost=clone;
+
+    // Dim the original so the source square looks "held"
+    pieceEl.classList.add('drag-origin');
+    _drag.origEl=pieceEl;
+
     _moveGhost(e);
   }
 
+  _drag.active=true; _drag.fr=r; _drag.fc=c;
+  _drag.pointerId=e.pointerId;
   document.addEventListener('pointermove',_onDragMove,{passive:false});
   document.addEventListener('pointerup',_onDragEnd);
   document.addEventListener('pointercancel',_onDragCancel);
@@ -995,6 +1011,7 @@ function _cleanup(){
   document.removeEventListener('pointerup',_onDragEnd);
   document.removeEventListener('pointercancel',_onDragCancel);
   if(_drag.ghost){_drag.ghost.remove();_drag.ghost=null;}
+  if(_drag.origEl){_drag.origEl.classList.remove('drag-origin');_drag.origEl=null;}
   if(_drag.lastOver){_drag.lastOver.classList.remove('dg-over');_drag.lastOver=null;}
   _drag.active=false;
 }
