@@ -318,13 +318,17 @@ function mediumBestMove(team){
 function analyzePosition(board,ball,carrier,turn,playedMove){
   G.board=board;G.ball=ball;G.carrier=carrier;G.turn=turn;
   const team=turn,opp=team==='p1'?'p2':'p1';
-  // Order moves upfront so alpha-beta pruning works better across the depth-2 search
+
+  // Snapshot the pre-move evaluation so we can detect material sacrifice
+  // (if the played move makes our immediate position look worse than it was)
+  const preEval=evaluate(team);
+
+  // Order moves upfront so alpha-beta pruning works better
   const moves=orderMoves(getAllMoves(team),team);
   if(!moves.length)return{cpl:0,classification:'best'};
 
-  // Single combined pass: compute depth-1 "obvious" eval AND depth-2 opponent response together
   let bestScore=-Infinity,playedScore=null,nonLosing=0;
-  let d1Best=-Infinity,playedD1sc=null;
+  let playedD1sc=null;
 
   for(const mv of moves){
     const snap=cloneState();
@@ -340,54 +344,59 @@ function analyzePosition(board,ball,carrier,turn,playedMove){
       sc=-r2.score;
     }
     restoreState(snap);
-    if(d1sc>d1Best)d1Best=d1sc;
     if(sc>-90000)nonLosing++;
     if(sc>bestScore)bestScore=sc;
     const isP=mv.fr===playedMove.fr&&mv.fc===playedMove.fc&&mv.tr===playedMove.tr&&mv.tc===playedMove.tc&&mv.type===playedMove.type;
     if(isP){playedScore=sc;playedD1sc=d1sc;}
-    // Early exit once we know best and played scores (goal found for both)
     if(bestScore>=99999&&playedScore!==null)break;
   }
 
   if(playedScore===null)playedScore=bestScore;
-  if(playedD1sc===null)playedD1sc=d1Best;
+  if(playedD1sc===null)playedD1sc=preEval;
   const cpl=Math.max(0,bestScore-playedScore);
 
   // ── Classification definitions ──────────────────────────────────────────
+
   // ONLY: the sole non-losing option — must play it to stay winning/drawing
   const isOnly=nonLosing===1&&playedScore>-90000;
 
-  // BRILLIANT: sacrifices a piece (looks bad at depth-1) but IS the engine's
-  // best move at depth-2 — trading material for a positional/tactical gain
-  const isSacrifice=playedD1sc<d1Best-100&&d1Best>0;
-  const isBrilliant=cpl<=10&&isSacrifice;
+  // BRILLIANT: sacrifice a piece to get more advantages in the NEXT moves.
+  // Detection: the move makes the IMMEDIATE position look worse compared to
+  // where we started (we gave up material / a piece is now hanging), but the
+  // DEEPER search confirms it leads to a better future (it is close to best).
+  //   • playedD1sc < preEval - 80  → position looks worse right after the move
+  //     (a pawn sacrifice = ~100 pts, knight/bishop ~320, rook ~500)
+  //   • cpl <= 80                  → still close to the engine's best choice
+  //   • playedScore > preEval - 50 → the future (with opp response) is at least
+  //     as good as where we started — we gained back what we gave up
+  const isSacrifice = playedD1sc < preEval - 80;
+  const futureImproves = playedScore >= preEval - 50;
+  const isBrilliant = isSacrifice && futureImproves && cpl <= 80;
 
-  // BEST: the single optimal move in the position (not a sacrifice)
+  // BEST: the single optimal move in the position
   const isBest=cpl<=10;
 
-  // EXCELLENT: very close to best, almost no loss of advantage
+  // EXCELLENT: very close to best, minimal loss of advantage
   const isExcellent=cpl<=60;
 
-  // GOOD: a reasonable move but clearly not the best available
+  // GOOD: a reasonable move but not the best available
   const isGood=cpl<=180;
 
-  // BLUNDER: you were about to win (bestScore ≥ 200) and threw it away with
-  // a very bad move (cpl ≥ 350) — from winning to bad in one move
+  // BLUNDER: you were about to win (bestScore ≥ 200) and threw it away
   const isBlunder=cpl>=350&&bestScore>=200;
 
   // MISS: you missed a move that gives a clear advantage (bestScore ≥ 100)
-  // but played something significantly worse — squandered an opportunity
   const isMiss=cpl>=150&&bestScore>=100;
 
   let classification;
-  if(isOnly)        classification='only';
+  if(isOnly)           classification='only';
   else if(isBrilliant) classification='brilliant';
-  else if(isBest)   classification='best';
+  else if(isBest)      classification='best';
   else if(isExcellent) classification='excellent';
-  else if(isGood)   classification='good';
-  else if(isBlunder) classification='blunder';
-  else if(isMiss)   classification='miss';
-  else              classification='good';
+  else if(isGood)      classification='good';
+  else if(isBlunder)   classification='blunder';
+  else if(isMiss)      classification='miss';
+  else                 classification='good';
 
   return{cpl,classification};
 }
