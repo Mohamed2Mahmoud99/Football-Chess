@@ -1017,6 +1017,7 @@ function _cleanup(){
 }
 
 function onClick(r,c){
+  if(_browseIdx!==null){_exitBrowse();return;}
   if(G.aiOn||G.phase!=='playing') return;
   if(G.turn===G.aiTeam&&G.mode==='vsAI') return;
   if(G.mode==='online'&&G.turn!==G_onlinePlayer) return;
@@ -1094,6 +1095,60 @@ function undoMove(){
 function updateUndoBtn(){
   const btn=document.getElementById('undoBtn');
   if(btn) btn.disabled=G.history.length===0;
+}
+
+/* ─── Live game history browse (non-destructive) ─── */
+let _browseIdx=null, _liveSnap=null;
+
+function browseNav(delta){
+  if(G.phase!=='playing')return;
+  if(!G.moveHistory.length)return;
+  if(_browseIdx===null){
+    if(delta>=0)return; // nothing to go forward to from live
+    // Enter browse mode — save live state
+    _liveSnap={
+      board:G.board.map(r=>r.map(c=>({piece:c.piece?{...c.piece}:null}))),
+      turn:G.turn, ball:{...G.ball},
+      carrier:G.carrier?{...G.carrier}:null,
+      score:{...G.score},
+      lastMove:G.lastMove?{...G.lastMove}:null,
+      sel:G.sel, moves:G.moves.slice(), passMode:G.passMode
+    };
+    _browseIdx=G.moveHistory.length-1;
+  } else {
+    const next=_browseIdx+delta;
+    if(next>=G.moveHistory.length){_exitBrowse();return;}
+    _browseIdx=Math.max(0,next);
+  }
+  _renderBrowseStep();
+}
+
+function _exitBrowse(){
+  if(_browseIdx===null||!_liveSnap)return;
+  G.board=_liveSnap.board; G.turn=_liveSnap.turn; G.ball=_liveSnap.ball;
+  G.carrier=_liveSnap.carrier; G.score=_liveSnap.score;
+  G.lastMove=_liveSnap.lastMove; G.sel=_liveSnap.sel;
+  G.moves=_liveSnap.moves; G.passMode=_liveSnap.passMode;
+  _browseIdx=null; _liveSnap=null;
+  const b=document.getElementById('browseBanner'); if(b)b.style.display='none';
+  render();
+}
+
+function _renderBrowseStep(){
+  const snap=G.moveHistory[_browseIdx]; if(!snap)return;
+  G.board=snap.board.map(r=>r.map(c=>({piece:c.piece?{...c.piece}:null})));
+  G.ball={...snap.ball}; G.carrier=snap.carrier?{...snap.carrier}:null;
+  G.sel=null; G.moves=[];
+  if(snap.move) G.lastMove={fr:snap.move.fr,fc:snap.move.fc,tr:snap.move.tr,tc:snap.move.tc};
+  render();
+  let b=document.getElementById('browseBanner');
+  if(!b){
+    b=document.createElement('div'); b.id='browseBanner';
+    b.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(10,9,6,.9);border:1px solid rgba(200,146,42,.35);border-radius:20px;padding:8px 20px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#e8b84a;z-index:500;pointer-events:none;white-space:nowrap;backdrop-filter:blur(10px);box-shadow:0 4px 20px rgba(0,0,0,.6)';
+    document.body.appendChild(b);
+  }
+  b.textContent=`◀ Move ${_browseIdx+1} / ${G.moveHistory.length} — press → to return ▶`;
+  b.style.display='block';
 }
 
 function recordMove(move){
@@ -2522,10 +2577,18 @@ function initHeroBoard(){
 
 /* ─── Keyboard navigation for analysis review ─── */
 document.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   const overlay=document.getElementById('analysisOverlay');
-  if(!overlay||!overlay.classList.contains('active'))return;
-  if(e.key==='ArrowLeft'){e.preventDefault();reviewNav(-1);}
-  else if(e.key==='ArrowRight'){e.preventDefault();reviewNav(1);}
+  if(overlay&&overlay.classList.contains('active')){
+    e.preventDefault();
+    e.key==='ArrowLeft'?reviewNav(-1):reviewNav(1);
+    return;
+  }
+  const gs=document.getElementById('gameScreen');
+  if(gs&&gs.classList.contains('active')){
+    e.preventDefault();
+    e.key==='ArrowLeft'?browseNav(-1):browseNav(1);
+  }
 });
 
 /* ─── Init ─── */
