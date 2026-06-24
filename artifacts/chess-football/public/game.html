@@ -893,6 +893,9 @@ function onDragStart(e,r,c){
   const pc=pieceAt(r,c);
   if(!pc||pc.team!==team) return;
 
+  // If in pass mode and this cell is a valid pass target, let onClick handle the pass
+  if(G.passMode && G.moves.some(m=>m.r===r&&m.c===c)) return;
+
   e.preventDefault();
 
   // Set state and render hints first
