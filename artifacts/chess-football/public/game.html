@@ -2578,8 +2578,8 @@ function initHeroBoard(){
 /* ─── Keyboard navigation for analysis review ─── */
 document.addEventListener('keydown',e=>{
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
-  const overlay=document.getElementById('analysisOverlay');
-  if(overlay&&overlay.classList.contains('active')){
+  const rp=document.getElementById('reviewPanel');
+  if(rp&&rp.classList.contains('active')){
     e.preventDefault();
     e.key==='ArrowLeft'?reviewNav(-1):reviewNav(1);
     return;
