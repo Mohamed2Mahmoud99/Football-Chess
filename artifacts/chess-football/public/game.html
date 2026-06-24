@@ -2520,6 +2520,14 @@ function initHeroBoard(){
   };
 }
 
+/* ─── Keyboard navigation for analysis review ─── */
+document.addEventListener('keydown',e=>{
+  const overlay=document.getElementById('analysisOverlay');
+  if(!overlay||!overlay.classList.contains('active'))return;
+  if(e.key==='ArrowLeft'){e.preventDefault();reviewNav(-1);}
+  else if(e.key==='ArrowRight'){e.preventDefault();reviewNav(1);}
+});
+
 /* ─── Init ─── */
 window.addEventListener('DOMContentLoaded',()=>{
   initHeroBoard();
