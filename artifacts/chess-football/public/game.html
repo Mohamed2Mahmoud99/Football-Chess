@@ -388,6 +388,94 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
    CELL HOVER 3D
 ═══════════════════════════════ */
 .cell:hover::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.04);pointer-events:none;z-index:1}
+
+/* ═══════════════════════════════
+   UPGRADE BUTTON (menu top-right)
+═══════════════════════════════ */
+.upgrade-corner{position:fixed;top:18px;right:22px;z-index:50}
+.btn-upgrade{display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:40px;background:linear-gradient(135deg,#c8922a 0%,#e8b84a 50%,#c8922a 100%);background-size:200% auto;border:none;cursor:pointer;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#080500;box-shadow:0 4px 20px rgba(200,146,42,.35),0 0 0 1px rgba(232,184,74,.2);transition:all .2s;animation:upgradeShimmer 3s linear infinite}
+@keyframes upgradeShimmer{0%{background-position:0% center}100%{background-position:200% center}}
+.btn-upgrade:hover{box-shadow:0 6px 30px rgba(200,146,42,.55),0 0 0 1px rgba(232,184,74,.4);transform:translateY(-1px) scale(1.02)}
+.btn-upgrade:active{transform:scale(.97)}
+.btn-upgrade .crown{font-size:14px;line-height:1}
+
+/* ═══════════════════════════════
+   PRICING OVERLAY
+═══════════════════════════════ */
+#pricingOverlay{position:fixed;inset:0;z-index:400;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(4,3,2,.96);backdrop-filter:blur(16px)}
+#pricingOverlay.active{display:flex}
+.pricing-wrap{width:100%;max-width:860px;margin:0 auto;padding:clamp(32px,6vh,64px) clamp(16px,4vw,32px) 64px}
+.pricing-close{position:fixed;top:20px;right:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:20px;cursor:pointer;transition:all .15s;z-index:10;line-height:1}
+.pricing-close:hover{background:rgba(255,255,255,.12);color:var(--off);border-color:rgba(255,255,255,.2)}
+
+.pricing-eyebrow{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:16px}
+.pricing-eyebrow-line{flex:0 0 24px;height:1px;background:var(--amber);opacity:.5}
+.pricing-eyebrow-text{font-size:9px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--amber)}
+.pricing-title{font-family:var(--serif);font-size:clamp(32px,5vw,52px);text-align:center;color:var(--off);letter-spacing:-1px;margin-bottom:10px;line-height:1}
+.pricing-title em{font-style:italic;color:var(--amber-l)}
+.pricing-sub{text-align:center;color:var(--dim);font-size:13px;font-weight:300;line-height:1.7;max-width:440px;margin:0 auto 40px}
+
+.pricing-toggle{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:36px}
+.pricing-toggle span{font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--dim);transition:color .15s}
+.pricing-toggle span.active-label{color:var(--off)}
+.toggle-pill{position:relative;width:48px;height:26px;border-radius:13px;background:var(--faint);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle-pill.yearly{background:var(--amber-d)}
+.toggle-pill-dot{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
+.toggle-pill.yearly .toggle-pill-dot{transform:translateX(22px);box-shadow:0 2px 8px rgba(200,146,42,.5)}
+.save-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(74,163,84,.15);color:#6dd67a;border:1px solid rgba(74,163,84,.3)}
+
+.pricing-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px}
+@media(max-width:580px){.pricing-cards{grid-template-columns:1fr}}
+.pricing-card{position:relative;background:#0c0b08;border:1px solid var(--faint);border-radius:16px;padding:28px 24px 24px;overflow:hidden;transition:border-color .2s,box-shadow .2s;cursor:pointer}
+.pricing-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,146,42,.15),transparent);opacity:0;transition:opacity .2s}
+.pricing-card:hover{border-color:rgba(200,146,42,.3);box-shadow:0 8px 40px rgba(0,0,0,.6)}
+.pricing-card:hover::before{opacity:1}
+.pricing-card.featured{border-color:rgba(200,146,42,.45);box-shadow:0 0 0 1px rgba(200,146,42,.12),0 12px 50px rgba(0,0,0,.7)}
+.pricing-card.featured::before{opacity:1}
+.card-featured-badge{position:absolute;top:14px;right:14px;padding:4px 10px;border-radius:20px;font-size:8px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(135deg,#c8922a,#e8b84a);color:#080500}
+
+.card-plan-name{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
+.card-price{display:flex;align-items:baseline;gap:4px;margin-bottom:4px}
+.card-price-amount{font-family:var(--serif);font-size:52px;color:var(--off);line-height:1;letter-spacing:-2px}
+.card-price-period{font-size:12px;color:var(--dim);font-weight:400}
+.card-price-sub{font-size:11px;color:var(--faint);margin-bottom:20px;min-height:16px}
+
+.card-divider{height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent);margin:0 -24px 20px}
+.card-features{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:24px}
+.card-features li{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--dim);line-height:1.4}
+.card-features li::before{content:'✓';color:var(--amber);font-weight:700;font-size:11px;flex-shrink:0;margin-top:1px}
+.card-features li strong{color:var(--off);font-weight:500}
+
+.btn-choose{width:100%;padding:14px 20px;border-radius:10px;border:none;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-choose-primary{background:linear-gradient(135deg,#c8922a,#e8b84a);color:#080500;box-shadow:0 4px 20px rgba(200,146,42,.3)}
+.btn-choose-primary:hover{box-shadow:0 6px 30px rgba(200,146,42,.5);transform:translateY(-1px)}
+.btn-choose-secondary{background:transparent;border:1px solid var(--faint);color:var(--dim)}
+.btn-choose-secondary:hover{border-color:rgba(200,146,42,.35);color:var(--amber)}
+.btn-choose:active{transform:scale(.97)}
+.btn-choose:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.btn-choose .spinner{width:14px;height:14px;border:2px solid rgba(8,5,0,.3);border-top-color:#080500;border-radius:50%;animation:spin .6s linear infinite;display:none}
+.btn-choose.loading .btn-label{display:none}
+.btn-choose.loading .spinner{display:block}
+
+.pricing-perks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px}
+@media(max-width:580px){.pricing-perks{grid-template-columns:1fr}}
+.pricing-perk{background:#0a0908;border:1px solid var(--faint);border-radius:12px;padding:16px;text-align:center}
+.pricing-perk-icon{font-size:22px;margin-bottom:8px;line-height:1}
+.pricing-perk-title{font-size:11px;font-weight:600;color:var(--off);letter-spacing:.3px;margin-bottom:4px}
+.pricing-perk-desc{font-size:10px;color:var(--faint);line-height:1.5}
+
+.pricing-methods{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+.pricing-methods-label{font-size:9px;color:var(--faint);letter-spacing:1px;text-transform:uppercase;margin-right:4px}
+.method-chip{padding:5px 10px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:10px;font-weight:600;color:var(--dim);letter-spacing:.5px}
+.pricing-footer{text-align:center;font-size:10px;color:var(--faint);line-height:1.8}
+.pricing-footer a{color:var(--dim);text-decoration:underline;cursor:pointer}
+
+.pricing-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 0;gap:16px}
+.pricing-spinner{width:36px;height:36px;border:3px solid var(--faint);border-top-color:var(--amber);border-radius:50%;animation:spin .8s linear infinite}
+.pricing-load-txt{font-size:12px;color:var(--dim);letter-spacing:.3px}
+
+.pricing-error{text-align:center;padding:60px 24px;color:var(--dim);font-size:13px;line-height:1.8}
+.pricing-error strong{display:block;color:var(--off);font-family:var(--serif);font-size:22px;margin-bottom:10px}
 /* ═══════════════════════════════
    ANALYSIS OVERLAY
 ═══════════════════════════════ */
@@ -454,6 +542,12 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 </head>
 <body>
 
+<div class="upgrade-corner" id="upgradeCorner">
+  <button class="btn-upgrade" onclick="showPricing()">
+    <span class="crown">♛</span> Upgrade to Pro
+  </button>
+</div>
+
 <div id="menuScreen" class="screen active">
   <div class="hero-vignette"></div>
   <div class="hero-3d-wrap">
@@ -474,6 +568,66 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
         <button class="btn btn-online" onclick="showOnline()">🌐 2 Players — Online</button>
         <button class="btn btn-ghost" onclick="showRules()">How to Play</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PRICING OVERLAY ═══════ -->
+<div id="pricingOverlay">
+  <button class="pricing-close" onclick="closePricing()" aria-label="Close">×</button>
+  <div class="pricing-wrap">
+    <div class="pricing-eyebrow">
+      <div class="pricing-eyebrow-line"></div>
+      <div class="pricing-eyebrow-text">Chess Football Pro</div>
+      <div class="pricing-eyebrow-line"></div>
+    </div>
+    <h2 class="pricing-title">Elevate Your<em>Game.</em></h2>
+    <p class="pricing-sub">Unlock the full Chess Football experience — master-level AI, unlimited online matches, deep analysis, and more.</p>
+
+    <div class="pricing-toggle">
+      <span id="monthlyLabel" class="active-label">Monthly</span>
+      <div class="toggle-pill" id="billingToggle" onclick="toggleBilling()">
+        <div class="toggle-pill-dot"></div>
+      </div>
+      <span id="yearlyLabel">Yearly &nbsp;<span class="save-badge">Save 33%</span></span>
+    </div>
+
+    <div class="pricing-cards" id="pricingCards">
+      <div class="pricing-loading">
+        <div class="pricing-spinner"></div>
+        <div class="pricing-load-txt">Loading plans…</div>
+      </div>
+    </div>
+
+    <div class="pricing-perks">
+      <div class="pricing-perk">
+        <div class="pricing-perk-icon">🤖</div>
+        <div class="pricing-perk-title">Master AI</div>
+        <div class="pricing-perk-desc">Face a 3000-rated engine that thinks moves ahead like a grandmaster</div>
+      </div>
+      <div class="pricing-perk">
+        <div class="pricing-perk-icon">📊</div>
+        <div class="pricing-perk-title">Deep Analysis</div>
+        <div class="pricing-perk-desc">Every match scored — brilliant moves, blunders, accuracy, ELO estimate</div>
+      </div>
+      <div class="pricing-perk">
+        <div class="pricing-perk-icon">🌐</div>
+        <div class="pricing-perk-title">Unlimited Online</div>
+        <div class="pricing-perk-desc">Play friends anywhere, any time, with no match limits</div>
+      </div>
+    </div>
+
+    <div class="pricing-methods">
+      <span class="pricing-methods-label">Secure payment via</span>
+      <span class="method-chip">VISA</span>
+      <span class="method-chip">Mastercard</span>
+      <span class="method-chip">Amex</span>
+      <span class="method-chip">Apple Pay</span>
+      <span class="method-chip">Google Pay</span>
+    </div>
+    <div class="pricing-footer">
+      Cancel anytime. Billed securely by Stripe. &nbsp;·&nbsp; No hidden fees.<br>
+      By subscribing you agree to our <a onclick="alert('Terms of Service')">Terms</a> and <a onclick="alert('Privacy Policy')">Privacy Policy</a>.
     </div>
   </div>
 </div>
@@ -2597,6 +2751,219 @@ document.addEventListener('keydown',e=>{
 /* ─── Init ─── */
 window.addEventListener('DOMContentLoaded',()=>{
   initHeroBoard();
+  // Auto-open pricing if redirected back after checkout
+  const params=new URLSearchParams(location.search);
+  if(params.get('checkout')==='success'){
+    showCheckoutSuccess();
+    history.replaceState({},'',location.pathname);
+  }
+});
+
+/* ══════════════════════════════════════════
+   PRICING & STRIPE CHECKOUT
+══════════════════════════════════════════ */
+let _pricingBillingYearly=false;
+let _pricingProducts=null;
+let _pricingLoaded=false;
+const _userId='user_'+Math.random().toString(36).slice(2,10);
+
+// Derive API base from current page location (game.html is served under the chess-football artifact)
+function _apiBase(){
+  // The API is at /api (shared proxy routes /api → api-server)
+  return '/api';
+}
+
+function showPricing(){
+  const overlay=document.getElementById('pricingOverlay');
+  overlay.classList.add('active');
+  document.body.style.overflow='hidden';
+  if(!_pricingLoaded) loadPricingProducts();
+}
+
+function closePricing(){
+  document.getElementById('pricingOverlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+
+function toggleBilling(){
+  _pricingBillingYearly=!_pricingBillingYearly;
+  const toggle=document.getElementById('billingToggle');
+  toggle.classList.toggle('yearly',_pricingBillingYearly);
+  document.getElementById('monthlyLabel').classList.toggle('active-label',!_pricingBillingYearly);
+  document.getElementById('yearlyLabel').classList.toggle('active-label',_pricingBillingYearly);
+  if(_pricingLoaded&&_pricingProducts) renderPricingCards(_pricingProducts);
+}
+
+async function loadPricingProducts(){
+  const container=document.getElementById('pricingCards');
+  container.innerHTML=`<div class="pricing-loading"><div class="pricing-spinner"></div><div class="pricing-load-txt">Loading plans…</div></div>`;
+  try{
+    const res=await fetch(`${_apiBase()}/stripe/products`);
+    if(!res.ok) throw new Error('Server error');
+    const data=await res.json();
+    _pricingProducts=data.data||[];
+    _pricingLoaded=true;
+    renderPricingCards(_pricingProducts);
+  }catch(err){
+    // Fallback: show hardcoded plans when API is unavailable (Stripe not yet connected)
+    _pricingLoaded=true;
+    _pricingProducts=[];
+    renderFallbackCards();
+  }
+}
+
+function _formatPrice(unit_amount){
+  return '$'+(unit_amount/100).toFixed(0);
+}
+
+function renderPricingCards(products){
+  const container=document.getElementById('pricingCards');
+  if(!products.length){renderFallbackCards();return;}
+
+  // Flatten all prices to find monthly + yearly
+  const allPrices=[];
+  products.forEach(prod=>{
+    (prod.prices||[]).forEach(price=>{
+      allPrices.push({...price,productName:prod.name,productId:prod.id});
+    });
+  });
+
+  const monthly=allPrices.find(p=>p.recurring?.interval==='month');
+  const yearly=allPrices.find(p=>p.recurring?.interval==='year');
+
+  if(!monthly&&!yearly){renderFallbackCards();return;}
+
+  const showYearly=_pricingBillingYearly;
+  const primaryPrice=showYearly?(yearly||monthly):monthly;
+  const secondaryPrice=showYearly?(monthly||yearly):yearly;
+
+  const primaryPerMonth=primaryPrice?(
+    primaryPrice.recurring?.interval==='year'
+      ? `$${((primaryPrice.unit_amount/100)/12).toFixed(2)}/mo billed yearly`
+      : ''
+  ):'';
+
+  const cards=[
+    {
+      price:showYearly?yearly:monthly,
+      label:showYearly?'Yearly Plan':'Monthly Plan',
+      sub:showYearly?`$${((yearly?.unit_amount||8000)/100).toFixed(0)} billed once per year`:'Cancel any time',
+      perMonth:showYearly?`$${(((yearly?.unit_amount||8000)/100)/12).toFixed(2)}/mo`:'',
+      featured:showYearly,
+      badgeText:showYearly?'Best Value':null,
+    },
+    {
+      price:showYearly?monthly:yearly,
+      label:showYearly?'Monthly Plan':'Yearly Plan',
+      sub:showYearly?'Cancel any time':`$${((yearly?.unit_amount||8000)/100).toFixed(0)} billed once a year`,
+      perMonth:showYearly?'':primaryPerMonth,
+      featured:!showYearly,
+      badgeText:!showYearly?'Best Value':null,
+    }
+  ];
+
+  container.innerHTML=cards.map((card,i)=>{
+    const price=card.price;
+    const amount=price?_formatPrice(price.unit_amount):'—';
+    const interval=price?.recurring?.interval==='year'?'/ yr':price?.recurring?.interval==='month'?'/ mo':'';
+    return `
+    <div class="pricing-card${card.featured?' featured':''}" onclick="startCheckout('${price?.id||''}',this)">
+      ${card.badgeText?`<div class="card-featured-badge">${card.badgeText}</div>`:''}
+      <div class="card-plan-name">${card.label}</div>
+      <div class="card-price">
+        <span class="card-price-amount">${amount}</span>
+        <span class="card-price-period">${interval}</span>
+      </div>
+      <div class="card-price-sub">${card.perMonth}</div>
+      <div class="card-divider"></div>
+      <ul class="card-features">
+        <li><strong>All AI difficulty levels</strong> including Master (3000)</li>
+        <li><strong>Unlimited online matches</strong> with friends worldwide</li>
+        <li><strong>Full match analysis</strong> — accuracy, ELO, move grades</li>
+        <li><strong>Match replay</strong> — review every move in detail</li>
+        <li><strong>Priority support</strong> and early feature access</li>
+      </ul>
+      <button class="btn-choose ${i===0?'btn-choose-primary':'btn-choose-secondary'}" onclick="startCheckout('${price?.id||''}',this.closest('.pricing-card'));event.stopPropagation()">
+        <span class="btn-label">${i===0?'Get Started →':'Choose Plan'}</span>
+        <span class="spinner"></span>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function renderFallbackCards(){
+  const container=document.getElementById('pricingCards');
+  const showYearly=_pricingBillingYearly;
+  container.innerHTML=`
+  <div class="pricing-card ${showYearly?'':'featured'}" style="opacity:.7">
+    <div class="card-plan-name">Monthly Plan</div>
+    <div class="card-price"><span class="card-price-amount">$10</span><span class="card-price-period">/ mo</span></div>
+    <div class="card-price-sub">&nbsp;</div>
+    <div class="card-divider"></div>
+    <ul class="card-features">
+      <li><strong>All AI difficulty levels</strong></li>
+      <li><strong>Unlimited online matches</strong></li>
+      <li><strong>Full match analysis</strong></li>
+      <li><strong>Match replay</strong></li>
+    </ul>
+    <button class="btn-choose btn-choose-secondary" disabled>Connect Stripe to Enable</button>
+  </div>
+  <div class="pricing-card ${showYearly?'featured':''}" style="opacity:.7">
+    ${showYearly?'<div class="card-featured-badge">Best Value</div>':''}
+    <div class="card-plan-name">Yearly Plan</div>
+    <div class="card-price"><span class="card-price-amount">$80</span><span class="card-price-period">/ yr</span></div>
+    <div class="card-price-sub">$6.67/mo — save 33%</div>
+    <div class="card-divider"></div>
+    <ul class="card-features">
+      <li><strong>Everything in Monthly</strong></li>
+      <li><strong>Save $40/year</strong> vs monthly</li>
+      <li><strong>Priority support</strong></li>
+      <li><strong>Early feature access</strong></li>
+    </ul>
+    <button class="btn-choose btn-choose-primary" disabled>Connect Stripe to Enable</button>
+  </div>`;
+}
+
+async function startCheckout(priceId, cardEl){
+  if(!priceId){return;}
+  const btn=cardEl?cardEl.querySelector('.btn-choose'):null;
+  if(btn){btn.classList.add('loading');btn.disabled=true;}
+  try{
+    const res=await fetch(`${_apiBase()}/stripe/checkout`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({priceId,userId:_userId})
+    });
+    const data=await res.json();
+    if(data.url){
+      window.location.href=data.url;
+    } else {
+      throw new Error(data.error||'Checkout failed');
+    }
+  }catch(err){
+    if(btn){btn.classList.remove('loading');btn.disabled=false;}
+    alert('Checkout unavailable: '+err.message);
+  }
+}
+
+function showCheckoutSuccess(){
+  const overlay=document.getElementById('pricingOverlay');
+  overlay.classList.add('active');
+  document.body.style.overflow='hidden';
+  document.getElementById('pricingCards').innerHTML=`
+  <div style="grid-column:1/-1;text-align:center;padding:40px 20px">
+    <div style="font-size:52px;margin-bottom:16px">🎉</div>
+    <div style="font-family:var(--serif);font-size:28px;color:var(--amber-l);margin-bottom:10px;font-style:italic">Welcome to Pro!</div>
+    <div style="color:var(--dim);font-size:13px;line-height:1.8;max-width:340px;margin:0 auto">Your subscription is active. Enjoy unlimited Chess Football with all pro features unlocked.</div>
+    <button class="btn btn-gold" style="max-width:240px;margin:28px auto 0" onclick="closePricing()">Start Playing →</button>
+  </div>`;
+}
+
+// Close on Escape key
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.getElementById('pricingOverlay').classList.contains('active')){
+    closePricing();
+  }
 });
 </script>
 </body>
