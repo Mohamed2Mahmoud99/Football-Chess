@@ -400,6 +400,18 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 .btn-upgrade .crown{font-size:14px;line-height:1}
 
 /* ═══════════════════════════════
+   PRO MEMBER BADGE
+═══════════════════════════════ */
+.pro-badge{display:flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:40px;background:linear-gradient(135deg,rgba(200,146,42,.12) 0%,rgba(232,184,74,.08) 100%);border:1px solid rgba(200,146,42,.35);cursor:pointer;transition:all .2s;box-shadow:0 2px 12px rgba(200,146,42,.12),inset 0 0 0 1px rgba(232,184,74,.06)}
+.pro-badge:hover{border-color:rgba(200,146,42,.6);background:linear-gradient(135deg,rgba(200,146,42,.18) 0%,rgba(232,184,74,.12) 100%);box-shadow:0 4px 20px rgba(200,146,42,.25)}
+.pro-badge-crown{font-size:16px;line-height:1;filter:drop-shadow(0 1px 4px rgba(200,146,42,.6))}
+.pro-badge-text{display:flex;flex-direction:column;gap:1px}
+.pro-badge-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber-l);line-height:1}
+.pro-badge-sub{font-size:8px;color:var(--amber-d);letter-spacing:.5px;line-height:1.2;opacity:.85}
+.pro-badge-dot{width:6px;height:6px;border-radius:50%;background:#4caf50;flex-shrink:0;box-shadow:0 0 6px rgba(76,175,80,.7);animation:problink 2.5s ease-in-out infinite}
+@keyframes problink{0%,100%{opacity:1;box-shadow:0 0 6px rgba(76,175,80,.7)}50%{opacity:.6;box-shadow:0 0 2px rgba(76,175,80,.3)}}
+
+/* ═══════════════════════════════
    PRICING OVERLAY
 ═══════════════════════════════ */
 #pricingOverlay{position:fixed;inset:0;z-index:400;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(4,3,2,.96);backdrop-filter:blur(16px)}
@@ -543,8 +555,16 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 <body>
 
 <div class="upgrade-corner" id="upgradeCorner">
-  <button class="btn-upgrade" onclick="showPricing()">
+  <button class="btn-upgrade" id="btnUpgrade" onclick="showPricing()">
     <span class="crown">♛</span> Upgrade to Pro
+  </button>
+  <button class="pro-badge" id="btnProBadge" style="display:none" onclick="showPricing()" title="Manage your Pro subscription">
+    <span class="pro-badge-crown">♛</span>
+    <span class="pro-badge-text">
+      <span class="pro-badge-label">Pro Member</span>
+      <span class="pro-badge-sub">Active subscription</span>
+    </span>
+    <span class="pro-badge-dot"></span>
   </button>
 </div>
 
@@ -2751,6 +2771,7 @@ document.addEventListener('keydown',e=>{
 /* ─── Init ─── */
 window.addEventListener('DOMContentLoaded',()=>{
   initHeroBoard();
+  _applyProUI();
   // Auto-open pricing if redirected back after checkout
   const params=new URLSearchParams(location.search);
   if(params.get('checkout')==='success'){
@@ -2946,7 +2967,28 @@ async function startCheckout(priceId, cardEl){
   }
 }
 
+/* ── Pro status helpers ── */
+const PRO_KEY='cf_pro_active';
+
+function _setProActive(val){
+  try{val?localStorage.setItem(PRO_KEY,'1'):localStorage.removeItem(PRO_KEY);}catch(e){}
+  _applyProUI();
+}
+
+function _isProActive(){
+  try{return localStorage.getItem(PRO_KEY)==='1';}catch(e){return false;}
+}
+
+function _applyProUI(){
+  const isPro=_isProActive();
+  const upgradeBtn=document.getElementById('btnUpgrade');
+  const proBadge=document.getElementById('btnProBadge');
+  if(upgradeBtn) upgradeBtn.style.display=isPro?'none':'flex';
+  if(proBadge) proBadge.style.display=isPro?'flex':'none';
+}
+
 function showCheckoutSuccess(){
+  _setProActive(true);
   const overlay=document.getElementById('pricingOverlay');
   overlay.classList.add('active');
   document.body.style.overflow='hidden';
