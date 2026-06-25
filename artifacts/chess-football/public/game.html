@@ -103,6 +103,9 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 .btn-online{background:linear-gradient(135deg,#7c3aed 0%,#4c1d95 100%);color:#fff;box-shadow:0 4px 20px rgba(124,58,237,.25)}
 .btn-online:hover{background:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 100%);box-shadow:0 6px 28px rgba(124,58,237,.35);transform:translateY(-1px)}
 .btn-online:active{transform:scale(.97) translateY(0)}
+.btn-ai{background:linear-gradient(135deg,#0e7490 0%,#164e63 100%);color:#fff;box-shadow:0 4px 20px rgba(14,116,144,.28)}
+.btn-ai:hover{background:linear-gradient(135deg,#0891b2 0%,#0e7490 100%);box-shadow:0 6px 28px rgba(14,116,144,.42);transform:translateY(-1px)}
+.btn-ai:active{transform:scale(.97) translateY(0)}
 .ol-link-box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;font-family:monospace;font-size:11px;color:var(--dim);word-break:break-all;margin:16px 0;text-align:left;line-height:1.5}
 .ol-status{text-align:center;color:var(--dim);font-size:12px;margin-top:12px;letter-spacing:.4px}
 .ol-connected{color:#4caf50!important}
@@ -584,6 +587,7 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
       <div class="menu-sub">Control pieces like a grandmaster. Score goals like a striker. First to find the net wins.</div>
       <div class="menu-btns">
         <button class="btn btn-gold" onclick="showSetup()">⚡ vs AI</button>
+        <button class="btn btn-ai" onclick="showAIvsAI()">🤖 AI vs AI</button>
         <button class="btn btn-blue" onclick="startGame('two')">⚽ 2 Players — Local</button>
         <button class="btn btn-online" onclick="showOnline()">🌐 2 Players — Online</button>
         <button class="btn btn-ghost" onclick="showRules()">How to Play</button>
@@ -707,6 +711,37 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
     </div>
     <div class="menu-btns" style="margin-top:32px">
       <button class="btn btn-gold" onclick="startGame('vsAI')">Start Match</button>
+      <button class="btn btn-ghost" onclick="goMenu()">← Back</button>
+    </div>
+  </div>
+</div>
+
+<div id="aiVsAIScreen" class="screen">
+  <div class="setup-inner">
+    <div class="setup-nav"><button onclick="goMenu()">Back</button></div>
+    <div class="setup-title" style="color:#38bdf8">🤖 AI vs AI</div>
+    <div class="setup-sub">Watch two AIs battle it out — one move every 1.5 seconds</div>
+    <div class="setup-sect">
+      <div class="setup-lbl">AI Difficulty</div>
+      <div class="opt-row">
+        <button class="opt-btn sel" id="avaDiffEasy"   onclick="setAIvAIDiff('easy')">Easy</button>
+        <button class="opt-btn"     id="avaDiffMedium" onclick="setAIvAIDiff('medium')">Medium</button>
+        <button class="opt-btn"     id="avaDiffHard"   onclick="setAIvAIDiff('hard')">Hard</button>
+        <button class="opt-btn"     id="avaDiffMaster" onclick="setAIvAIDiff('master')">Master</button>
+      </div>
+    </div>
+    <div class="setup-sect">
+      <div class="setup-lbl" style="margin-bottom:8px">Matchup</div>
+      <div style="display:flex;align-items:center;gap:16px;justify-content:center;padding:12px 0;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid var(--line2)">
+        <span style="font-size:22px">♕</span>
+        <span style="color:var(--off);font-weight:600;font-size:13px">White AI</span>
+        <span style="color:var(--dim);font-size:11px;letter-spacing:1px">VS</span>
+        <span style="color:var(--off);font-weight:600;font-size:13px">Black AI</span>
+        <span style="font-size:22px">♛</span>
+      </div>
+    </div>
+    <div class="menu-btns" style="margin-top:32px">
+      <button class="btn btn-ai" onclick="startGame('aiVsAI')">▶ Watch Match</button>
       <button class="btn btn-ghost" onclick="goMenu()">← Back</button>
     </div>
   </div>
@@ -1062,6 +1097,7 @@ function onDragStart(e,r,c){
   if(_drag.active) return;
   if(G.aiOn||G.phase!=='playing') return;
   if(G.turn===G.aiTeam&&G.mode==='vsAI') return;
+  if(G.mode==='aiVsAI') return;
   if(G.mode==='online'&&G.turn!==G_onlinePlayer) return;
   const team=G.turn;
   const pc=pieceAt(r,c);
@@ -1197,6 +1233,7 @@ function onClick(r,c){
   if(_browseIdx!==null){_exitBrowse();return;}
   if(G.aiOn||G.phase!=='playing') return;
   if(G.turn===G.aiTeam&&G.mode==='vsAI') return;
+  if(G.mode==='aiVsAI') return;
   if(G.mode==='online'&&G.turn!==G_onlinePlayer) return;
   const team=G.turn;
 
@@ -1395,6 +1432,7 @@ function moveBallWithCarrier(fr,fc,tr,tc){
 function togglePass(){
   if(G.aiOn||G.phase!=='playing') return;
   if(G.turn===G.aiTeam&&G.mode==='vsAI') return;
+  if(G.mode==='aiVsAI') return;
   if(G.mode==='online'&&G.turn!==G_onlinePlayer) return;
   if(!G.carrier) return;
   if(teamAt(G.carrier.r,G.carrier.c)!==G.turn) return;
@@ -1456,7 +1494,7 @@ function scoreGoal(team,extra=''){
   playGoal();
   document.getElementById('s1').textContent=G.score.p1;
   document.getElementById('s2').textContent=G.score.p2;
-  const aiLabel=G.mode==='vsAI'&&team===G.aiTeam?' (AI)':'';
+  const aiLabel=(G.mode==='vsAI'&&team===G.aiTeam)||(G.mode==='aiVsAI')?' (AI)':'';
   const name=(team==='p1'?'♕ White':'♛ Black')+aiLabel;
   addLog(`⚽ GOAL! ${name} scores! ${extra}`,team,'goal');
   document.getElementById('goalSub').textContent=`${name} scores!`;
@@ -1469,6 +1507,7 @@ function scoreGoal(team,extra=''){
     G.turn=team==='p1'?'p2':'p1';
     render();
     if(G.turn===G.aiTeam&&G.mode==='vsAI') setTimeout(runAI,700);
+    if(G.mode==='aiVsAI') setTimeout(runAI,1500);
   },2600);
 }
 
@@ -1485,13 +1524,16 @@ function runAI(){
   if(G.phase!=='playing') return;
   G.aiOn=true; document.getElementById('aiTag').style.display='block';
 
+  // In aiVsAI mode the "aiTeam" is whoever's turn it is right now
+  const effectiveAiTeam=G.mode==='aiVsAI'?G.turn:G.aiTeam;
+
   // Serialize only the state the worker needs
   const payload={
     board:G.board.map(row=>row.map(cell=>({piece:cell.piece?{...cell.piece}:null}))),
     ball:{...G.ball},
     carrier:G.carrier?{...G.carrier}:null,
     turn:G.turn,
-    aiTeam:G.aiTeam,
+    aiTeam:effectiveAiTeam,
     aiDifficulty:G.aiDifficulty
   };
 
@@ -1507,11 +1549,14 @@ function runAI(){
       if(!mv){ nextTurn(); return; }
       if(mv.type==='pass') doPass(mv.tr,mv.tc);
       else doMove(mv.fr,mv.fc,mv.tr,mv.tc);
+      // In aiVsAI mode schedule the next AI move after 1.5 s pause
+      if(G.mode==='aiVsAI'&&G.phase==='playing') setTimeout(runAI,1500);
     } catch(err){ nextTurn(); }
   };
   worker.onerror=function(){
     G.aiOn=false; document.getElementById('aiTag').style.display='none';
     nextTurn();
+    if(G.mode==='aiVsAI'&&G.phase==='playing') setTimeout(runAI,1500);
   };
 
   // Small visual delay so the "AI thinking…" badge is visible before we fire
@@ -2234,6 +2279,7 @@ function goMenu(){
   G.phase='menu'; G.aiOn=false;
   document.getElementById('menuScreen').classList.add('active');
   document.getElementById('setupScreen').classList.remove('active');
+  document.getElementById('aiVsAIScreen').classList.remove('active');
   document.getElementById('gameScreen').classList.remove('active');
 }
 
@@ -2329,6 +2375,20 @@ function _sendOnline(msg){
   if(G_ws&&G_ws.readyState===WebSocket.OPEN)G_ws.send(JSON.stringify(msg));
 }
 
+function showAIvsAI(){
+  document.getElementById('menuScreen').classList.remove('active');
+  document.getElementById('aiVsAIScreen').classList.add('active');
+  setAIvAIDiff(G.aiDifficulty||'easy');
+}
+
+function setAIvAIDiff(level){
+  G.aiDifficulty=level;
+  ['easy','medium','hard','master'].forEach(l=>{
+    const el=document.getElementById('avaDiff'+l.charAt(0).toUpperCase()+l.slice(1));
+    if(el) el.classList.toggle('sel',l===level);
+  });
+}
+
 function showSetup(){
   document.getElementById('menuScreen').classList.remove('active');
   document.getElementById('setupScreen').classList.add('active');
@@ -2354,6 +2414,9 @@ function startGame(mode){
   if(mode==='vsAI'){
     document.getElementById('n1').textContent=G.humanTeam==='p1'?'♕ White':'🤖 AI';
     document.getElementById('n2').textContent=G.humanTeam==='p2'?'♛ Black':'🤖 AI';
+  } else if(mode==='aiVsAI'){
+    document.getElementById('n1').textContent='🤖 White AI';
+    document.getElementById('n2').textContent='🤖 Black AI';
   } else {
     document.getElementById('n1').textContent='♕ White';
     document.getElementById('n2').textContent='♛ Black';
@@ -2364,11 +2427,13 @@ function startGame(mode){
   buildLabels();
   document.getElementById('menuScreen').classList.remove('active');
   document.getElementById('setupScreen').classList.remove('active');
+  document.getElementById('aiVsAIScreen').classList.remove('active');
   document.getElementById('gameScreen').classList.add('active');
   render();
   addLog('⚽ Kick off!','');
   updateUndoBtn();
   if(mode==='vsAI'&&G.turn===G.aiTeam) setTimeout(runAI,550);
+  if(mode==='aiVsAI') setTimeout(runAI,1000);
 }
 
 /* ═══════════════════════════════════════════════════════
