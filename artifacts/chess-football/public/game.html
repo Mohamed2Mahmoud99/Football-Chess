@@ -553,6 +553,20 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 .rp-exit-btn:hover{border-color:var(--amber);color:var(--amber)}
 #gameScreen.reviewing .controls{pointer-events:none;opacity:.3}
 #gameScreen.reviewing .movelog{display:none}
+/* AI vs AI in-game bar */
+#aiVsAIBar{display:none;width:100%;max-width:min(100vw,500px);gap:6px;padding:6px 0 0;flex-direction:column}
+#aiVsAIBar.active{display:flex}
+.ava-row{display:flex;gap:6px;align-items:center;justify-content:center}
+.ava-label{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);min-width:38px;text-align:right;flex-shrink:0}
+.ava-btn{flex:1;padding:7px 4px;border:1px solid var(--line2);border-radius:var(--radius);background:rgba(255,255,255,.015);font-family:var(--sans);font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .13s;color:var(--dim)}
+.ava-btn:hover{background:rgba(255,255,255,.05);color:var(--off);border-color:#3a3830}
+.ava-btn.sel{background:rgba(56,189,248,.1);border-color:rgba(56,189,248,.5);color:#38bdf8}
+.ava-btn.sel-speed{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.45);color:#fbbf24}
+.btn-pause{flex:1;padding:9px 4px;border:1px solid rgba(74,212,100,.2);border-radius:var(--radius);background:rgba(74,212,100,.05);font-family:var(--sans);font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;transition:all .13s;color:#4dd46e}
+.btn-pause:hover{background:rgba(74,212,100,.12);border-color:rgba(74,212,100,.5)}
+.btn-pause.paused{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.45);color:#fbbf24}
+/* hide human controls in aiVsAI mode */
+#gameScreen.aivsai .controls{display:none}
 </style>
 </head>
 <body>
@@ -720,27 +734,43 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
   <div class="setup-inner">
     <div class="setup-nav"><button onclick="goMenu()">Back</button></div>
     <div class="setup-title" style="color:#38bdf8">🤖 AI vs AI</div>
-    <div class="setup-sub">Watch two AIs battle it out — one move every 1.5 seconds</div>
+    <div class="setup-sub">Set up a battle between two AI opponents and watch the match live</div>
+
     <div class="setup-sect">
-      <div class="setup-lbl">AI Difficulty</div>
+      <div class="setup-lbl" style="margin-bottom:8px">
+        <span style="color:rgba(106,175,245,.8)">♕ White AI</span> — Difficulty
+      </div>
       <div class="opt-row">
-        <button class="opt-btn sel" id="avaDiffEasy"   onclick="setAIvAIDiff('easy')">Easy</button>
-        <button class="opt-btn"     id="avaDiffMedium" onclick="setAIvAIDiff('medium')">Medium</button>
-        <button class="opt-btn"     id="avaDiffHard"   onclick="setAIvAIDiff('hard')">Hard</button>
-        <button class="opt-btn"     id="avaDiffMaster" onclick="setAIvAIDiff('master')">Master</button>
+        <button class="opt-btn sel" id="avaDiffP1Easy"   onclick="setAIvAIDiffP1('easy')">Easy</button>
+        <button class="opt-btn"     id="avaDiffP1Medium" onclick="setAIvAIDiffP1('medium')">Medium</button>
+        <button class="opt-btn"     id="avaDiffP1Hard"   onclick="setAIvAIDiffP1('hard')">Hard</button>
+        <button class="opt-btn"     id="avaDiffP1Master" onclick="setAIvAIDiffP1('master')">Master</button>
       </div>
     </div>
+
     <div class="setup-sect">
-      <div class="setup-lbl" style="margin-bottom:8px">Matchup</div>
-      <div style="display:flex;align-items:center;gap:16px;justify-content:center;padding:12px 0;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid var(--line2)">
-        <span style="font-size:22px">♕</span>
-        <span style="color:var(--off);font-weight:600;font-size:13px">White AI</span>
-        <span style="color:var(--dim);font-size:11px;letter-spacing:1px">VS</span>
-        <span style="color:var(--off);font-weight:600;font-size:13px">Black AI</span>
-        <span style="font-size:22px">♛</span>
+      <div class="setup-lbl" style="margin-bottom:8px">
+        <span style="color:rgba(232,112,96,.8)">♛ Black AI</span> — Difficulty
+      </div>
+      <div class="opt-row">
+        <button class="opt-btn sel" id="avaDiffP2Easy"   onclick="setAIvAIDiffP2('easy')">Easy</button>
+        <button class="opt-btn"     id="avaDiffP2Medium" onclick="setAIvAIDiffP2('medium')">Medium</button>
+        <button class="opt-btn"     id="avaDiffP2Hard"   onclick="setAIvAIDiffP2('hard')">Hard</button>
+        <button class="opt-btn"     id="avaDiffP2Master" onclick="setAIvAIDiffP2('master')">Master</button>
       </div>
     </div>
-    <div class="menu-btns" style="margin-top:32px">
+
+    <div class="setup-sect">
+      <div class="setup-lbl" style="margin-bottom:8px">⏱ Match Speed</div>
+      <div class="opt-row">
+        <button class="opt-btn"     id="avaSpeedSlow"   onclick="setAIvAISpeed('slow')">Slow</button>
+        <button class="opt-btn sel" id="avaSpeedNormal" onclick="setAIvAISpeed('normal')">Normal</button>
+        <button class="opt-btn"     id="avaSpeedFast"   onclick="setAIvAISpeed('fast')">Fast</button>
+        <button class="opt-btn"     id="avaSpeedTurbo"  onclick="setAIvAISpeed('turbo')">Turbo</button>
+      </div>
+    </div>
+
+    <div class="menu-btns" style="margin-top:28px">
       <button class="btn btn-ai" onclick="startGame('aiVsAI')">▶ Watch Match</button>
       <button class="btn btn-ghost" onclick="goMenu()">← Back</button>
     </div>
@@ -778,6 +808,23 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
     <button class="btn-action btn-pass" id="passBtn" onclick="togglePass()">⚽ Pass</button>
     <button class="btn-action btn-undo" id="undoBtn" onclick="undoMove()" disabled>↩ Undo</button>
     <button class="btn-action btn-menu" onclick="goMenu()">✕ Menu</button>
+  </div>
+
+  <div id="aiVsAIBar">
+    <div class="ava-row">
+      <button class="btn-pause" id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
+      <button class="btn-action btn-menu" onclick="goMenu()">✕ Menu</button>
+    </div>
+    <div class="ava-row">
+      <span class="ava-label">Speed</span>
+      <button class="ava-btn" id="barSpeedSlow"   onclick="setWatchSpeed('slow')">Slow</button>
+      <button class="ava-btn sel-speed" id="barSpeedNormal" onclick="setWatchSpeed('normal')">Normal</button>
+      <button class="ava-btn" id="barSpeedFast"   onclick="setWatchSpeed('fast')">Fast</button>
+      <button class="ava-btn" id="barSpeedTurbo"  onclick="setWatchSpeed('turbo')">Turbo</button>
+    </div>
+    <div class="ava-row" style="gap:16px;justify-content:center;padding:2px 0">
+      <span style="font-size:10px;color:var(--faint)" id="barDiffLabel">♕ Easy &nbsp;vs&nbsp; ♛ Easy</span>
+    </div>
   </div>
 
   <div class="movelog">
@@ -889,8 +936,11 @@ let G={
   sel:null, moves:[], passMode:false,
   phase:'menu', aiOn:false, lastMove:null,
   humanTeam:'p1', aiTeam:'p2', aiDifficulty:'easy',
+  aiDifficultyP1:'easy', aiDifficultyP2:'easy',
+  watchSpeed:'normal', paused:false,
   history:[], moveHistory:[]
 };
+const WATCH_SPEED_MS={slow:3000,normal:1500,fast:500,turbo:100};
 
 function getFormation(team){
   if(team==='p1') return [
@@ -1507,7 +1557,7 @@ function scoreGoal(team,extra=''){
     G.turn=team==='p1'?'p2':'p1';
     render();
     if(G.turn===G.aiTeam&&G.mode==='vsAI') setTimeout(runAI,700);
-    if(G.mode==='aiVsAI') setTimeout(runAI,1500);
+    if(G.mode==='aiVsAI'&&!G.paused) setTimeout(runAI,WATCH_SPEED_MS[G.watchSpeed]||1500);
   },2600);
 }
 
@@ -1522,10 +1572,16 @@ function getAIWorker(){
 
 function runAI(){
   if(G.phase!=='playing') return;
+  if(G.paused) return;
   G.aiOn=true; document.getElementById('aiTag').style.display='block';
 
   // In aiVsAI mode the "aiTeam" is whoever's turn it is right now
   const effectiveAiTeam=G.mode==='aiVsAI'?G.turn:G.aiTeam;
+
+  // Per-team difficulty in aiVsAI mode; shared difficulty otherwise
+  const effectiveDiff=G.mode==='aiVsAI'
+    ?(G.turn==='p1'?G.aiDifficultyP1:G.aiDifficultyP2)
+    :G.aiDifficulty;
 
   // Serialize only the state the worker needs
   const payload={
@@ -1534,34 +1590,35 @@ function runAI(){
     carrier:G.carrier?{...G.carrier}:null,
     turn:G.turn,
     aiTeam:effectiveAiTeam,
-    aiDifficulty:G.aiDifficulty
+    aiDifficulty:effectiveDiff
   };
 
   const worker=getAIWorker();
+  const pauseBetweenMoves=WATCH_SPEED_MS[G.watchSpeed]||1500;
 
   // Remove any previous listener before attaching a new one
   worker.onmessage=null;
   worker.onmessage=function(e){
     G.aiOn=false; document.getElementById('aiTag').style.display='none';
-    if(G.phase!=='playing') return;
+    if(G.phase!=='playing'||G.paused) return;
     const mv=e.data.move;
     try{
       if(!mv){ nextTurn(); return; }
       if(mv.type==='pass') doPass(mv.tr,mv.tc);
       else doMove(mv.fr,mv.fc,mv.tr,mv.tc);
-      // In aiVsAI mode schedule the next AI move after 1.5 s pause
-      if(G.mode==='aiVsAI'&&G.phase==='playing') setTimeout(runAI,1500);
+      // Schedule the next AI move after the watch-speed pause
+      if(G.mode==='aiVsAI'&&G.phase==='playing'&&!G.paused) setTimeout(runAI,pauseBetweenMoves);
     } catch(err){ nextTurn(); }
   };
   worker.onerror=function(){
     G.aiOn=false; document.getElementById('aiTag').style.display='none';
     nextTurn();
-    if(G.mode==='aiVsAI'&&G.phase==='playing') setTimeout(runAI,1500);
+    if(G.mode==='aiVsAI'&&G.phase==='playing'&&!G.paused) setTimeout(runAI,pauseBetweenMoves);
   };
 
   // Small visual delay so the "AI thinking…" badge is visible before we fire
-  const delay={easy:200,medium:200,hard:150,master:80}[G.aiDifficulty]||200;
-  setTimeout(()=>{ if(G.phase==='playing') worker.postMessage(payload); },delay);
+  const delay={easy:200,medium:200,hard:150,master:80}[effectiveDiff]||200;
+  setTimeout(()=>{ if(G.phase==='playing'&&!G.paused) worker.postMessage(payload); },delay);
 }
 
 /* ══════════════════════════════════════════
@@ -2276,11 +2333,13 @@ function goMenu(){
   _reviewData=null;
   ['goOverlay','rulesOverlay'].forEach(id=>document.getElementById(id).classList.remove('active'));
   const ga=document.getElementById('goalAnim');ga.classList.remove('active');ga.style.display='none';
-  G.phase='menu'; G.aiOn=false;
+  G.phase='menu'; G.aiOn=false; G.paused=false;
   document.getElementById('menuScreen').classList.add('active');
   document.getElementById('setupScreen').classList.remove('active');
   document.getElementById('aiVsAIScreen').classList.remove('active');
   document.getElementById('gameScreen').classList.remove('active');
+  document.getElementById('gameScreen').classList.remove('aivsai');
+  document.getElementById('aiVsAIBar').classList.remove('active');
 }
 
 /* ── Online Multiplayer ── */
@@ -2378,15 +2437,57 @@ function _sendOnline(msg){
 function showAIvsAI(){
   document.getElementById('menuScreen').classList.remove('active');
   document.getElementById('aiVsAIScreen').classList.add('active');
-  setAIvAIDiff(G.aiDifficulty||'easy');
+  setAIvAIDiffP1(G.aiDifficultyP1||'easy');
+  setAIvAIDiffP2(G.aiDifficultyP2||'easy');
+  setAIvAISpeed(G.watchSpeed||'normal');
 }
 
-function setAIvAIDiff(level){
-  G.aiDifficulty=level;
+function setAIvAIDiff(level){ G.aiDifficulty=level; }
+
+function setAIvAIDiffP1(level){
+  G.aiDifficultyP1=level;
   ['easy','medium','hard','master'].forEach(l=>{
-    const el=document.getElementById('avaDiff'+l.charAt(0).toUpperCase()+l.slice(1));
+    const el=document.getElementById('avaDiffP1'+l.charAt(0).toUpperCase()+l.slice(1));
     if(el) el.classList.toggle('sel',l===level);
   });
+}
+
+function setAIvAIDiffP2(level){
+  G.aiDifficultyP2=level;
+  ['easy','medium','hard','master'].forEach(l=>{
+    const el=document.getElementById('avaDiffP2'+l.charAt(0).toUpperCase()+l.slice(1));
+    if(el) el.classList.toggle('sel',l===level);
+  });
+}
+
+function setAIvAISpeed(speed){
+  G.watchSpeed=speed;
+  ['slow','normal','fast','turbo'].forEach(s=>{
+    const setupEl=document.getElementById('avaSpeed'+s.charAt(0).toUpperCase()+s.slice(1));
+    if(setupEl) setupEl.classList.toggle('sel',s===speed);
+  });
+}
+
+function setWatchSpeed(speed){
+  G.watchSpeed=speed;
+  ['slow','normal','fast','turbo'].forEach(s=>{
+    const el=document.getElementById('barSpeed'+s.charAt(0).toUpperCase()+s.slice(1));
+    if(el){ el.classList.remove('sel-speed'); if(s===speed) el.classList.add('sel-speed'); }
+  });
+}
+
+function togglePause(){
+  if(G.mode!=='aiVsAI') return;
+  G.paused=!G.paused;
+  const btn=document.getElementById('pauseBtn');
+  if(G.paused){
+    btn.textContent='▶ Resume';
+    btn.classList.add('paused');
+  } else {
+    btn.textContent='⏸ Pause';
+    btn.classList.remove('paused');
+    if(G.phase==='playing'&&!G.aiOn) setTimeout(runAI,200);
+  }
 }
 
 function showSetup(){
@@ -2407,7 +2508,8 @@ function setDifficulty(level){
 
 function startGame(mode){
   _localLastRenderTurn=null;
-  G.mode=mode; G.score={p1:0,p2:0}; G.turn='p1'; G.phase='playing'; G.aiOn=false; G.history=[]; G.moveHistory=[];
+  G.mode=mode; G.score={p1:0,p2:0}; G.turn='p1'; G.phase='playing'; G.aiOn=false;
+  G.paused=false; G.history=[]; G.moveHistory=[];
   if(mode!=='vsAI'){ G.humanTeam='p1'; G.aiTeam='p2'; }
   document.getElementById('s1').textContent='0';
   document.getElementById('s2').textContent='0';
@@ -2415,8 +2517,9 @@ function startGame(mode){
     document.getElementById('n1').textContent=G.humanTeam==='p1'?'♕ White':'🤖 AI';
     document.getElementById('n2').textContent=G.humanTeam==='p2'?'♛ Black':'🤖 AI';
   } else if(mode==='aiVsAI'){
-    document.getElementById('n1').textContent='🤖 White AI';
-    document.getElementById('n2').textContent='🤖 Black AI';
+    const capDiff=s=>s.charAt(0).toUpperCase()+s.slice(1);
+    document.getElementById('n1').textContent='🤖 White ('+capDiff(G.aiDifficultyP1)+')';
+    document.getElementById('n2').textContent='🤖 Black ('+capDiff(G.aiDifficultyP2)+')';
   } else {
     document.getElementById('n1').textContent='♕ White';
     document.getElementById('n2').textContent='♛ Black';
@@ -2428,7 +2531,26 @@ function startGame(mode){
   document.getElementById('menuScreen').classList.remove('active');
   document.getElementById('setupScreen').classList.remove('active');
   document.getElementById('aiVsAIScreen').classList.remove('active');
-  document.getElementById('gameScreen').classList.add('active');
+  const gs=document.getElementById('gameScreen');
+  gs.classList.add('active');
+  // Show / hide the correct control sets based on mode
+  const avaBar=document.getElementById('aiVsAIBar');
+  if(mode==='aiVsAI'){
+    gs.classList.add('aivsai');
+    avaBar.classList.add('active');
+    // Reset pause button
+    const pb=document.getElementById('pauseBtn');
+    pb.textContent='⏸ Pause'; pb.classList.remove('paused');
+    // Sync speed buttons to current setting
+    setWatchSpeed(G.watchSpeed||'normal');
+    // Update diff label
+    const capDiff=s=>s.charAt(0).toUpperCase()+s.slice(1);
+    const lbl=document.getElementById('barDiffLabel');
+    if(lbl) lbl.textContent='♕ '+capDiff(G.aiDifficultyP1)+'  vs  ♛ '+capDiff(G.aiDifficultyP2);
+  } else {
+    gs.classList.remove('aivsai');
+    avaBar.classList.remove('active');
+  }
   render();
   addLog('⚽ Kick off!','');
   updateUndoBtn();
