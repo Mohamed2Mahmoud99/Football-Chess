@@ -225,6 +225,21 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 #goalAnim.active{display:flex}
 .gword{font-family:var(--serif);font-size:clamp(72px,17vw,116px);font-style:italic;color:var(--amber-l);animation:gpop .4s cubic-bezier(.34,1.56,.64,1);line-height:1;letter-spacing:-2px;text-shadow:0 0 80px rgba(232,184,74,.3)}
 @keyframes gpop{0%{transform:scale(.08) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes goalShake{
+  0%  {transform:translate(0,0) rotate(0deg)}
+  8%  {transform:translate(-14px,-10px) rotate(-2.5deg)}
+  16% {transform:translate(14px,10px) rotate(2.5deg)}
+  24% {transform:translate(-12px,8px) rotate(-2deg)}
+  32% {transform:translate(12px,-8px) rotate(2deg)}
+  40% {transform:translate(-8px,6px) rotate(-1.5deg)}
+  50% {transform:translate(8px,-6px) rotate(1.5deg)}
+  60% {transform:translate(-5px,4px) rotate(-1deg)}
+  70% {transform:translate(5px,-4px) rotate(1deg)}
+  82% {transform:translate(-3px,2px) rotate(-.5deg)}
+  92% {transform:translate(3px,-2px) rotate(.5deg)}
+  100%{transform:translate(0,0) rotate(0deg)}
+}
+body.goal-shake{animation:goalShake .65s cubic-bezier(.36,.07,.19,.97) both;transform-origin:center center}
 .gsub{font-size:14px;font-weight:300;color:rgba(242,237,228,.5);letter-spacing:.8px}
 .gconf{font-size:28px;margin-top:8px;letter-spacing:12px;filter:drop-shadow(0 0 20px rgba(255,255,255,.2))}
 
@@ -1542,6 +1557,11 @@ function nextTurn(){
 function scoreGoal(team,extra=''){
   G.score[team]++;
   playGoal();
+  document.body.classList.remove('goal-shake');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.body.classList.add('goal-shake');
+    setTimeout(()=>document.body.classList.remove('goal-shake'),700);
+  }));
   document.getElementById('s1').textContent=G.score.p1;
   document.getElementById('s2').textContent=G.score.p2;
   const aiLabel=(G.mode==='vsAI'&&team===G.aiTeam)||(G.mode==='aiVsAI')?' (AI)':'';
