@@ -154,7 +154,7 @@ body{
 /* ═══════════════════════════════
    BOARD
 ═══════════════════════════════ */
-.board-container{padding:12px 0 0;display:flex;flex-direction:column;align-items:center}
+.board-container{padding:0;display:flex;flex-direction:column;align-items:center;flex-shrink:0}
 .board-wrap{position:relative;display:inline-grid;grid-template-columns:18px 1fr;grid-template-rows:1fr 18px}
 .rank-labels{display:flex;flex-direction:column;justify-content:space-around;padding-right:4px;height:100%;grid-column:1;grid-row:1}
 .rank-label{font-family:var(--sans);font-size:8px;font-weight:600;color:var(--faint);text-align:right;line-height:1;letter-spacing:.5px}
@@ -163,7 +163,7 @@ body{
 .ai-tag{display:none;position:absolute;top:-28px;right:0;background:rgba(200,80,64,.08);color:var(--red-l);font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:20px;border:1px solid rgba(200,80,64,.2);animation:blink .9s infinite;z-index:10}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
 
-#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(100vw,500px);height:min(100vw,500px);border:3px solid #4a3010;outline:1px solid rgba(200,146,42,.18);overflow:hidden;box-shadow:0 0 0 6px #2e1e0a,0 0 0 7px rgba(200,146,42,.14),0 28px 90px rgba(0,0,0,.95);grid-column:2;grid-row:1;transform:translateZ(0);will-change:transform;transition:transform .25s ease-out;backface-visibility:hidden;touch-action:none;border-radius:2px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(calc(100vw - 210px),500px);height:min(calc(100vw - 210px),500px);border:3px solid #4a3010;outline:1px solid rgba(200,146,42,.18);overflow:hidden;box-shadow:0 0 0 6px #2e1e0a,0 0 0 7px rgba(200,146,42,.14),0 28px 90px rgba(0,0,0,.95);grid-column:2;grid-row:1;transform:translateZ(0);will-change:transform;transition:transform .25s ease-out;backface-visibility:hidden;touch-action:none;border-radius:2px}
 #board.flipped{transform:rotate(180deg) translateZ(0)}
 #board.flipped .pwrap,#board.flipped .ball-badge{transform:rotate(180deg);transition:none;will-change:transform}
 #board.flipped .ball-loose{animation:bpulseF 1.4s ease-in-out infinite}
@@ -200,28 +200,34 @@ body{
 .ball-badge{position:absolute;bottom:2px;right:2px;font-size:clamp(14px,2.6vw,22px);z-index:6;pointer-events:none;filter:drop-shadow(0 1px 4px rgba(0,0,0,.95));line-height:1}
 
 /* ═══════════════════════════════
-   CONTROLS
+   GAME BODY — 3-column layout
 ═══════════════════════════════ */
-.controls{display:flex;gap:6px;width:100%;max-width:min(100vw,500px);padding:10px 0 0}
-.btn-action{flex:1;padding:11px 4px;border:1px solid rgba(180,140,60,.18);border-radius:var(--radius);background:rgba(255,255,255,.025);font-family:var(--sans);font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;transition:all .13s;color:var(--dim)}
-.btn-action:active{transform:scale(.95)}
-.btn-action:hover{background:rgba(200,146,42,.07);color:var(--off);border-color:rgba(200,146,42,.4)}
-.btn-pass{color:#5a9fd4;border-color:rgba(74,143,212,.18)}
-.btn-pass:hover{background:rgba(74,143,212,.08);border-color:rgba(74,143,212,.4);color:var(--blue-l)}
-.btn-pass.on{background:rgba(74,143,212,.14);border-color:var(--blue);color:var(--blue-l)}
-.btn-undo{color:var(--faint)}
-.btn-undo:disabled{opacity:.18;cursor:not-allowed}
-.btn-menu{color:#c86050;border-color:rgba(200,80,64,.15)}
-.btn-menu:hover{background:rgba(200,80,64,.08);border-color:rgba(200,80,64,.4);color:var(--red-l)}
+.game-body{display:flex;flex-direction:row;align-items:flex-start;justify-content:center;gap:10px;width:100%;padding:12px 8px 0}
 
 /* ═══════════════════════════════
-   LOG
+   CONTROLS (left panel)
 ═══════════════════════════════ */
-.movelog{width:100%;max-width:min(100vw,500px);padding:10px 14px 10px;border-top:1px solid var(--line)}
-.movelog h4{font-size:8px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
-.log-entries{max-height:52px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-.le{font-size:10px;color:var(--faint);line-height:1.6}
-.le.p1{color:rgba(106,175,245,.7)}.le.p2{color:rgba(232,112,96,.7)}.le.goal{color:var(--amber);font-weight:600}
+.controls{display:flex;flex-direction:column;gap:8px;width:72px;flex-shrink:0;padding-top:20px}
+.btn-lbl{display:block;font-size:9px;letter-spacing:1px;margin-top:3px}
+.btn-action{width:100%;padding:14px 6px 12px;border:none;border-radius:var(--radius);font-family:var(--sans);font-size:16px;font-weight:700;cursor:pointer;transition:all .15s;color:#fff;display:flex;flex-direction:column;align-items:center;gap:0}
+.btn-action:active{transform:scale(.93)}
+.btn-pass{background:linear-gradient(160deg,#1a5c8a 0%,#0e3d60 100%);box-shadow:0 4px 14px rgba(14,116,144,.35)}
+.btn-pass:hover{background:linear-gradient(160deg,#1e70a8 0%,#1a5c8a 100%);box-shadow:0 6px 20px rgba(14,116,144,.5)}
+.btn-pass.on{background:linear-gradient(160deg,#0e7490 0%,#0369a1 100%);box-shadow:0 0 0 2px rgba(56,189,248,.6),0 4px 14px rgba(14,116,144,.5)}
+.btn-undo{background:linear-gradient(160deg,#3a2a14 0%,#261a0a 100%);color:var(--off);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.btn-undo:hover:not(:disabled){background:linear-gradient(160deg,#4a3820 0%,#3a2a14 100%);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.btn-undo:disabled{opacity:.28;cursor:not-allowed}
+.btn-menu{background:linear-gradient(160deg,#5a1a14 0%,#3d1010 100%);box-shadow:0 4px 14px rgba(180,40,30,.3)}
+.btn-menu:hover{background:linear-gradient(160deg,#7a2218 0%,#5a1a14 100%);box-shadow:0 6px 20px rgba(180,40,30,.45)}
+
+/* ═══════════════════════════════
+   LOG (right panel)
+═══════════════════════════════ */
+.movelog{width:110px;flex-shrink:0;padding:10px 10px 10px 12px;border-left:1px solid rgba(200,146,42,.14);background:rgba(0,0,0,.18);border-radius:0 var(--radius) var(--radius) 0;align-self:stretch}
+.movelog h4{font-size:8px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--amber);opacity:.7;margin-bottom:8px}
+.log-entries{overflow-y:auto;display:flex;flex-direction:column;gap:3px;max-height:calc(min(100vw,500px) - 8px)}
+.le{font-size:10px;color:var(--faint);line-height:1.65}
+.le.p1{color:rgba(106,175,245,.75)}.le.p2{color:rgba(232,112,96,.75)}.le.goal{color:var(--amber);font-weight:600}
 
 /* ═══════════════════════════════
    OVERLAYS
@@ -277,7 +283,17 @@ body.goal-shake{animation:goalShake .65s cubic-bezier(.36,.07,.19,.97) both;tran
   .menu-deco-board{display:grid}
   .menu-layout{max-width:none}
   .menu-inner{padding:64px 7vw}
-  #board{width:min(90vw,500px);height:min(90vw,500px)}
+  #board{width:min(calc(90vw - 210px),500px);height:min(calc(90vw - 210px),500px)}
+}
+@media(max-width:500px){
+  /* Stack vertically on small phones */
+  .game-body{flex-direction:column;align-items:center;gap:6px}
+  .controls{flex-direction:row;width:100%;max-width:min(calc(100vw - 16px),500px);padding-top:0}
+  .btn-action{flex:1;flex-direction:row;justify-content:center;gap:6px;padding:10px 4px}
+  .btn-lbl{display:inline;margin-top:0;font-size:9px}
+  .movelog{width:100%;max-width:min(calc(100vw - 16px),500px);border-left:none;border-top:1px solid rgba(200,146,42,.14);border-radius:var(--radius);align-self:auto}
+  .log-entries{max-height:60px;flex-direction:row;flex-wrap:wrap;gap:2px 10px}
+  #board{width:min(calc(100vw - 16px),500px);height:min(calc(100vw - 16px),500px)}
 }
 @media(max-width:380px){
   .hud-score{font-size:36px}
@@ -584,9 +600,8 @@ body.goal-shake{animation:goalShake .65s cubic-bezier(.36,.07,.19,.97) both;tran
 .rp-exit-btn{position:absolute;top:50%;right:14px;transform:translateY(-50%);background:none;border:1px solid var(--faint);border-radius:5px;color:var(--faint);font-size:11px;cursor:pointer;font-family:var(--sans);padding:5px 8px;transition:border-color .15s,color .15s;white-space:nowrap}
 .rp-exit-btn:hover{border-color:var(--amber);color:var(--amber)}
 #gameScreen.reviewing .controls{pointer-events:none;opacity:.3}
-#gameScreen.reviewing .movelog{display:none}
 /* AI vs AI in-game bar */
-#aiVsAIBar{display:none;width:100%;max-width:min(100vw,500px);gap:6px;padding:6px 0 0;flex-direction:column}
+#aiVsAIBar{display:none;width:100%;max-width:min(calc(100vw - 210px),500px);gap:6px;padding:6px 0 0;flex-direction:column}
 #aiVsAIBar.active{display:flex}
 .ava-row{display:flex;gap:6px;align-items:center;justify-content:center}
 .ava-label{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);min-width:38px;text-align:right;flex-shrink:0}
@@ -825,21 +840,30 @@ body.goal-shake{animation:goalShake .65s cubic-bezier(.36,.07,.19,.97) both;tran
     </div>
   </div>
 
-  <div class="board-container">
-    <div class="board-wrap">
-      <div class="ai-tag" id="aiTag">AI thinking</div>
-      <div class="rank-labels" id="rankLabels"></div>
-      <div id="board"></div>
-      <div style="grid-column:2;grid-row:2;display:flex;padding-top:4px">
-        <div class="file-labels" id="fileLabels"></div>
+  <div class="game-body">
+
+    <div class="controls">
+      <button class="btn-action btn-pass" id="passBtn" onclick="togglePass()">⚽<span class="btn-lbl">Pass</span></button>
+      <button class="btn-action btn-undo" id="undoBtn" onclick="undoMove()" disabled>↩<span class="btn-lbl">Undo</span></button>
+      <button class="btn-action btn-menu" onclick="goMenu()">✕<span class="btn-lbl">Menu</span></button>
+    </div>
+
+    <div class="board-container">
+      <div class="board-wrap">
+        <div class="ai-tag" id="aiTag">AI thinking</div>
+        <div class="rank-labels" id="rankLabels"></div>
+        <div id="board"></div>
+        <div style="grid-column:2;grid-row:2;display:flex;padding-top:4px">
+          <div class="file-labels" id="fileLabels"></div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="controls">
-    <button class="btn-action btn-pass" id="passBtn" onclick="togglePass()">⚽ Pass</button>
-    <button class="btn-action btn-undo" id="undoBtn" onclick="undoMove()" disabled>↩ Undo</button>
-    <button class="btn-action btn-menu" onclick="goMenu()">✕ Menu</button>
+    <div class="movelog">
+      <h4>Match Log</h4>
+      <div class="log-entries" id="logEl"></div>
+    </div>
+
   </div>
 
   <div id="aiVsAIBar">
@@ -859,10 +883,6 @@ body.goal-shake{animation:goalShake .65s cubic-bezier(.36,.07,.19,.97) both;tran
     </div>
   </div>
 
-  <div class="movelog">
-    <h4>Match Log</h4>
-    <div class="log-entries" id="logEl"></div>
-  </div>
 </div>
 
 <div id="goalAnim">
