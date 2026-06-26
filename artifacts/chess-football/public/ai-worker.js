@@ -158,9 +158,11 @@ function evaluate(aiTeam){
 
 function orderMoves(moves,team){
   const goalRow=team==='p1'?P1_GOAL_ROW:P2_GOAL_ROW;
+  const isCarrying=G.carrier&&G.board[G.carrier.r]?.[G.carrier.c]?.piece?.team===team;
   return moves.map(mv=>{
     let pri=0;
-    if(mv.tr===goalRow&&GOAL_COLS.includes(mv.tc))pri+=100000;
+    // Only an immediate goal if the piece carrying the ball moves to the goal square
+    if(isCarrying&&G.carrier.r===mv.fr&&G.carrier.c===mv.fc&&mv.tr===goalRow&&GOAL_COLS.includes(mv.tc))pri+=100000;
     const tgt=G.board[mv.tr]?.[mv.tc]?.piece;
     if(tgt?.type==='K')pri+=90000;
     if(tgt&&tgt.team!==team)pri+=PIECE_VAL[tgt.type]||0;
@@ -187,6 +189,7 @@ function applyMoveToState(fr,fc,tr,tc){
   const pc=G.board[fr][fc].piece;if(!pc)return false;
   const tgt=G.board[tr][tc].piece;
   if(tgt&&tgt.type==='K')return'king';
+  const wasCarryingBefore=G.carrier&&G.carrier.r===fr&&G.carrier.c===fc;
   if(G.carrier&&G.carrier.r===tr&&G.carrier.c===tc){G.carrier=null;G.ball={r:tr,c:tc};}
   G.board[tr][tc].piece=pc;G.board[fr][fc].piece=null;
   if(G.carrier&&G.carrier.r===fr&&G.carrier.c===fc){G.carrier={r:tr,c:tc};G.ball={r:tr,c:tc};}
@@ -194,8 +197,9 @@ function applyMoveToState(fr,fc,tr,tc){
   if(pc.type==='P'){
     if((pc.team==='p1'&&tr===0)||(pc.team==='p2'&&tr===7))G.board[tr][tc].piece={type:'Q',team:pc.team};
   }
+  // Goal only counts if the piece was already carrying the ball before this move
   const goalRow=pc.team==='p1'?P1_GOAL_ROW:P2_GOAL_ROW;
-  if(G.carrier&&G.carrier.r===tr&&G.carrier.c===tc&&G.board[tr][tc].piece?.team===pc.team){
+  if(wasCarryingBefore&&G.carrier&&G.carrier.r===tr&&G.carrier.c===tc&&G.board[tr][tc].piece?.team===pc.team){
     if(tr===goalRow&&GOAL_COLS.includes(tc))return'goal';
   }
   return true;
@@ -213,7 +217,9 @@ function applyPassToState(fr,fc,tr,tc){
 
 function isLoudMove(mv,team){
   const goalRow=team==='p1'?P1_GOAL_ROW:P2_GOAL_ROW;
-  if(mv.tr===goalRow&&GOAL_COLS.includes(mv.tc))return true;
+  // Only a "goal" loud move if the carrier itself is heading there
+  const isCarrier=G.carrier&&G.carrier.r===mv.fr&&G.carrier.c===mv.fc;
+  if(isCarrier&&mv.tr===goalRow&&GOAL_COLS.includes(mv.tc))return true;
   const tgt=G.board[mv.tr]?.[mv.tc]?.piece;
   if(tgt)return true;
   if(mv.type==='pass')return true;

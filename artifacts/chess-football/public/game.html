@@ -1446,6 +1446,8 @@ function doMove(fr,fc,tr,tc){
   saveHistory();
   const pc=pieceAt(fr,fc);
   const target=pieceAt(tr,tc);
+  // Track whether this piece was carrying the ball BEFORE the move starts
+  const wasCarryingBefore=G.carrier&&G.carrier.r===fr&&G.carrier.c===fc;
 
   if(target){
     const wasKing=target.type==='K';
@@ -1481,9 +1483,10 @@ function doMove(fr,fc,tr,tc){
 
   G.sel=null; G.moves=[];
 
-  // Only score if THIS piece is now carrying the ball at the goal square
+  // Goal only counts if the piece was carrying the ball BEFORE this move
+  // (i.e. it carried the ball INTO the goal, not just picked up a loose ball already sitting there)
   const isCarrier=G.carrier&&G.carrier.r===tr&&G.carrier.c===tc;
-  if(isCarrier){
+  if(isCarrier&&wasCarryingBefore){
     if(pc.team==='p1'&&tr===P1_GOAL_ROW&&GOAL_COLS.includes(tc)){scoreGoal('p1');return;}
     if(pc.team==='p2'&&tr===P2_GOAL_ROW&&GOAL_COLS.includes(tc)){scoreGoal('p2');return;}
   }
@@ -2048,10 +2051,11 @@ function orderMoves(moves,team){
   const aiTeam=G.aiTeam;
   const opp=team==='p1'?'p2':'p1';
   const goalRow=team==='p1'?P1_GOAL_ROW:P2_GOAL_ROW;
+  const isCarrying=G.carrier&&G.board[G.carrier.r]?.[G.carrier.c]?.piece?.team===team;
   return moves.map(mv=>{
     let pri=0;
-    // Immediate goal
-    if(mv.tr===goalRow&&GOAL_COLS.includes(mv.tc)) pri+=100000;
+    // Immediate goal only if the ball carrier moves to the goal square
+    if(isCarrying&&G.carrier.r===mv.fr&&G.carrier.c===mv.fc&&mv.tr===goalRow&&GOAL_COLS.includes(mv.tc)) pri+=100000;
     // King capture
     const tgt=G.board[mv.tr]?.[mv.tc]?.piece;
     if(tgt?.type==='K') pri+=90000;
@@ -2121,7 +2125,8 @@ function alphaBeta(depth,alpha,beta,maximizing,aiTeam){
 /* ── Quiescence search: extend search on "loud" positions (captures, goal threats) ── */
 function isLoudMove(mv,team){
   const goalRow=team==='p1'?P1_GOAL_ROW:P2_GOAL_ROW;
-  if(mv.tr===goalRow&&GOAL_COLS.includes(mv.tc)) return true;
+  const isCarrier=G.carrier&&G.carrier.r===mv.fr&&G.carrier.c===mv.fc;
+  if(isCarrier&&mv.tr===goalRow&&GOAL_COLS.includes(mv.tc)) return true;
   const tgt=G.board[mv.tr]?.[mv.tc]?.piece;
   if(tgt) return true; // any capture (incl. King)
   if(mv.type==='pass') return true; // passes change possession — always tactical
