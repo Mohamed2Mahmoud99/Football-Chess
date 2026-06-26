@@ -435,8 +435,8 @@ self.onmessage=function(e){
         mv=mediumBestMove(aiTeam);
       }
     } else if(aiDifficulty==='hard'){
-      const result=alphaBetaQ(4,-Infinity,Infinity,true,aiTeam);
-      mv=result.move||(orderMoves(getAllMoves(aiTeam),aiTeam)[0]||null);
+      mv=iterativeDeepen(aiTeam,500);
+      if(!mv)mv=orderMoves(getAllMoves(aiTeam),aiTeam)[0]||null;
     } else {
       mv=iterativeDeepen(aiTeam,1400);
       if(!mv)mv=orderMoves(getAllMoves(aiTeam),aiTeam)[0]||null;
