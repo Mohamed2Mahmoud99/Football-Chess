@@ -75,26 +75,39 @@ function evaluate(aiTeam){
   if(aiHasBall){
     score+=800;
     const d=distToGoal(G.carrier.r,G.carrier.c,aiTeam);
-    score+=(12-d)*120;
+    score+=(12-d)*150;
+    // Huge bonus: carrier has a LEGAL direct-move into the goal right now
+    const carrierMoves=getMoves(G.carrier.r,G.carrier.c);
+    if(carrierMoves.some(m=>m.r===aiGoal&&GOAL_COLS.includes(m.c)))score+=30000;
+    // Bonus: carrier can pass directly to goal
     const pts=getPassTargets(G.carrier.r,G.carrier.c);
     for(const pt of pts){
-      if(pt.r===aiGoal&&GOAL_COLS.includes(pt.c))score+=2500;
+      if(pt.r===aiGoal&&GOAL_COLS.includes(pt.c))score+=5000;
       const ally=G.board[pt.r]?.[pt.c]?.piece;
-      if(ally&&ally.team===aiTeam){const d2=distToGoal(pt.r,pt.c,aiTeam);score+=(10-d2)*40;}
+      if(ally&&ally.team===aiTeam){const d2=distToGoal(pt.r,pt.c,aiTeam);score+=(10-d2)*50;}
+    }
+    // Bonus: ally piece within 1 move of goal (set up a pass)
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      if(G.board[r][c].piece?.team===aiTeam&&!(r===G.carrier.r&&c===G.carrier.c)){
+        if(distToGoal(r,c,aiTeam)<=1)score+=1500;
+      }
     }
   } else if(oppHasBall){
     score-=800;
     const d=distToGoal(G.carrier.r,G.carrier.c,opp);
-    score-=(12-d)*120;
+    score-=(12-d)*150;
+    // Large penalty: opponent carrier can score right now — prioritize defense
+    const oppCarrierMoves=getMoves(G.carrier.r,G.carrier.c);
+    if(oppCarrierMoves.some(m=>m.r===oppGoal&&GOAL_COLS.includes(m.c)))score-=30000;
     const pts=getPassTargets(G.carrier.r,G.carrier.c);
-    for(const pt of pts){if(pt.r===oppGoal&&GOAL_COLS.includes(pt.c))score-=2500;}
+    for(const pt of pts){if(pt.r===oppGoal&&GOAL_COLS.includes(pt.c))score-=5000;}
     let tacklers=0;
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
       if(G.board[r][c].piece?.team===aiTeam){
         if(getMoves(r,c).some(m=>m.r===G.carrier.r&&m.c===G.carrier.c))tacklers++;
       }
     }
-    score+=tacklers*150;
+    score+=tacklers*200;
   } else {
     const{r:br,c:bc}=G.ball;
     let myD=999,oppD=999;
@@ -427,6 +440,28 @@ self.onmessage=function(e){
 
   const{board,ball,carrier,turn,aiTeam,aiDifficulty}=e.data;
   G.board=board;G.ball=ball;G.carrier=carrier;G.turn=turn;G.aiTeam=aiTeam;G.aiDifficulty=aiDifficulty;
+
+  // ── Zero-search override: ALWAYS take an immediate goal move ─────────
+  // If the carrier has a legal move or pass directly into the goal cell,
+  // take it instantly — no minimax needed. This fixes the "dancing near goal" bug.
+  {
+    const _gr=aiTeam==='p1'?P1_GOAL_ROW:P2_GOAL_ROW;
+    if(G.carrier&&G.board[G.carrier.r]?.[G.carrier.c]?.piece?.team===aiTeam){
+      const cr=G.carrier.r,cc=G.carrier.c;
+      for(const m of getMoves(cr,cc)){
+        if(m.r===_gr&&GOAL_COLS.includes(m.c)){
+          self.postMessage({move:{fr:cr,fc:cc,tr:m.r,tc:m.c,type:'move'}});
+          return;
+        }
+      }
+      for(const m of getPassTargets(cr,cc)){
+        if(m.r===_gr&&GOAL_COLS.includes(m.c)){
+          self.postMessage({move:{fr:cr,fc:cc,tr:m.r,tc:m.c,type:'pass'}});
+          return;
+        }
+      }
+    }
+  }
 
   let mv=null;
   try{
