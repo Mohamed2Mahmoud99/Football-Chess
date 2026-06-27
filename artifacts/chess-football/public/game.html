@@ -104,6 +104,15 @@ body{
 .opt-btn{flex:1;padding:14px 8px;border:1px solid rgba(180,140,60,.18);border-radius:var(--radius);background:rgba(255,255,255,.025);color:var(--dim);font-family:var(--sans);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;letter-spacing:.3px;position:relative}
 .opt-btn:hover{border-color:rgba(200,146,42,.38);color:var(--off);background:rgba(200,146,42,.05)}
 .opt-btn.sel{border-color:var(--amber-d);background:rgba(200,146,42,.1);color:var(--amber-l);box-shadow:0 0 0 1px rgba(200,146,42,.15) inset}
+/* ── Bot buttons ─────────────────────────────────── */
+.bots-sect{margin-bottom:24px}
+.bots-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.bots-lbl{font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:rgba(170,120,240,.7)}
+.bots-elo{background:rgba(140,80,220,.12);color:rgba(200,150,255,.8);border:1px solid rgba(150,90,230,.25);border-radius:20px;padding:1px 8px;font-size:9px;letter-spacing:.5px}
+.opt-btn.bot-btn{border-color:rgba(130,80,200,.25);background:rgba(80,40,140,.06);color:rgba(180,140,230,.75);display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 8px}
+.opt-btn.bot-btn .bot-sub{font-size:9px;opacity:.55;font-weight:400;letter-spacing:.2px}
+.opt-btn.bot-btn:hover{border-color:rgba(160,100,240,.45);color:rgba(215,175,255,.95);background:rgba(110,60,190,.1)}
+.opt-btn.bot-btn.sel{border-color:rgba(160,100,240,.6);background:rgba(120,65,200,.14);color:rgba(225,185,255,1);box-shadow:0 0 0 1px rgba(150,90,220,.18) inset}
 
 /* ═══════════════════════════════
    BUTTONS
@@ -770,6 +779,20 @@ body{
         <button class="opt-btn" id="diffMaster" onclick="setDifficulty('master')">Master <span style="font-size:10px;opacity:.65">3000</span></button>
       </div>
     </div>
+    <div class="bots-sect">
+      <div class="bots-hdr">
+        <span class="bots-lbl">Bots</span>
+        <span class="bots-elo">2500 ELO</span>
+      </div>
+      <div class="opt-row">
+        <button class="opt-btn bot-btn" id="diffStriker" onclick="setDifficulty('striker')">
+          ⚡ The Striker<span class="bot-sub">Rush &amp; Shoot</span>
+        </button>
+        <button class="opt-btn bot-btn" id="diffTactician" onclick="setDifficulty('tactician')">
+          🧠 The Tactician<span class="bot-sub">Build &amp; Control</span>
+        </button>
+      </div>
+    </div>
     <div class="menu-btns" style="margin-top:32px">
       <button class="btn btn-gold" onclick="startGame('vsAI')">Start Match</button>
       <button class="btn btn-ghost" onclick="goMenu()">← Back</button>
@@ -793,6 +816,10 @@ body{
         <button class="opt-btn"     id="avaDiffP1Hard"   onclick="setAIvAIDiffP1('hard')">Hard</button>
         <button class="opt-btn"     id="avaDiffP1Master" onclick="setAIvAIDiffP1('master')">Master</button>
       </div>
+      <div class="opt-row" style="margin-top:6px">
+        <button class="opt-btn bot-btn" id="avaDiffP1Striker"   onclick="setAIvAIDiffP1('striker')">⚡ Striker<span class="bot-sub">Rush &amp; Shoot</span></button>
+        <button class="opt-btn bot-btn" id="avaDiffP1Tactician" onclick="setAIvAIDiffP1('tactician')">🧠 Tactician<span class="bot-sub">Build &amp; Control</span></button>
+      </div>
     </div>
 
     <div class="setup-sect">
@@ -804,6 +831,10 @@ body{
         <button class="opt-btn"     id="avaDiffP2Medium" onclick="setAIvAIDiffP2('medium')">Medium</button>
         <button class="opt-btn"     id="avaDiffP2Hard"   onclick="setAIvAIDiffP2('hard')">Hard</button>
         <button class="opt-btn"     id="avaDiffP2Master" onclick="setAIvAIDiffP2('master')">Master</button>
+      </div>
+      <div class="opt-row" style="margin-top:6px">
+        <button class="opt-btn bot-btn" id="avaDiffP2Striker"   onclick="setAIvAIDiffP2('striker')">⚡ Striker<span class="bot-sub">Rush &amp; Shoot</span></button>
+        <button class="opt-btn bot-btn" id="avaDiffP2Tactician" onclick="setAIvAIDiffP2('tactician')">🧠 Tactician<span class="bot-sub">Build &amp; Control</span></button>
       </div>
     </div>
 
@@ -2512,7 +2543,7 @@ function setAIvAIDiff(level){ G.aiDifficulty=level; }
 
 function setAIvAIDiffP1(level){
   G.aiDifficultyP1=level;
-  ['easy','medium','hard','master'].forEach(l=>{
+  ['easy','medium','hard','master','striker','tactician'].forEach(l=>{
     const el=document.getElementById('avaDiffP1'+l.charAt(0).toUpperCase()+l.slice(1));
     if(el) el.classList.toggle('sel',l===level);
   });
@@ -2520,7 +2551,7 @@ function setAIvAIDiffP1(level){
 
 function setAIvAIDiffP2(level){
   G.aiDifficultyP2=level;
-  ['easy','medium','hard','master'].forEach(l=>{
+  ['easy','medium','hard','master','striker','tactician'].forEach(l=>{
     const el=document.getElementById('avaDiffP2'+l.charAt(0).toUpperCase()+l.slice(1));
     if(el) el.classList.toggle('sel',l===level);
   });
@@ -2569,7 +2600,10 @@ function setSide(team){
 
 function setDifficulty(level){
   G.aiDifficulty=level;
-  ['Easy','Medium','Hard','Master'].forEach(l=>document.getElementById('diff'+l).classList.toggle('sel',l.toLowerCase()===level));
+  ['Easy','Medium','Hard','Master','Striker','Tactician'].forEach(l=>{
+    const el=document.getElementById('diff'+l);
+    if(el) el.classList.toggle('sel',l.toLowerCase()===level);
+  });
 }
 
 function startGame(mode){
@@ -2583,7 +2617,7 @@ function startGame(mode){
     document.getElementById('n1').textContent=G.humanTeam==='p1'?'♕ White':'🤖 AI';
     document.getElementById('n2').textContent=G.humanTeam==='p2'?'♛ Black':'🤖 AI';
   } else if(mode==='aiVsAI'){
-    const capDiff=s=>s.charAt(0).toUpperCase()+s.slice(1);
+    const capDiff=s=>s==='striker'?'⚡ Striker':s==='tactician'?'🧠 Tactician':s.charAt(0).toUpperCase()+s.slice(1);
     document.getElementById('n1').textContent='🤖 White ('+capDiff(G.aiDifficultyP1)+')';
     document.getElementById('n2').textContent='🤖 Black ('+capDiff(G.aiDifficultyP2)+')';
   } else {

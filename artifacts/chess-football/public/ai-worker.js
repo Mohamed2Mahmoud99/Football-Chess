@@ -7,6 +7,7 @@ const PIECE_VAL={K:0,Q:950,R:500,B:330,N:320,P:100};
 const PST_CENTER=(r,c)=>Math.max(0,3-Math.min(r,7-r,c,7-c))*8;
 
 let G={board:[],ball:{r:4,c:3},carrier:null,turn:'p1',aiTeam:'p2',aiDifficulty:'easy'};
+let _evalOverride=null; // swapped to bot-specific fn during search
 
 function inB(r,c){return r>=0&&r<ROWS&&c>=0&&c<COLS;}
 function pieceAt(r,c){return G.board[r][c]?.piece||null;}
@@ -64,6 +65,7 @@ function distToGoal(r,c,team){
 }
 
 function evaluate(aiTeam){
+  if(_evalOverride) return _evalOverride(aiTeam);
   const opp=aiTeam==='p1'?'p2':'p1';
   const aiGoal=aiTeam==='p1'?P1_GOAL_ROW:P2_GOAL_ROW;
   const oppGoal=aiTeam==='p1'?P2_GOAL_ROW:P1_GOAL_ROW;
@@ -165,6 +167,142 @@ function evaluate(aiTeam){
         if(getMoves(r,c).some(m=>m.r===aiKingR&&m.c===aiKingC))score-=400;
       }
     }
+  }
+  return score;
+}
+
+// ── Bot 1: Striker ─────────────────────────────────────────────────────────
+// Pure attacker — hyper-values goal proximity, ignores material loss,
+// advances carrier at all costs. Rushes the ball to goal every turn.
+function evaluateStriker(aiTeam){
+  const opp=aiTeam==='p1'?'p2':'p1';
+  const aiGoal=aiTeam==='p1'?P1_GOAL_ROW:P2_GOAL_ROW;
+  const oppGoal=aiTeam==='p1'?P2_GOAL_ROW:P1_GOAL_ROW;
+  let score=0;
+  const aiHasBall=G.carrier&&G.board[G.carrier.r]?.[G.carrier.c]?.piece?.team===aiTeam;
+  const oppHasBall=G.carrier&&G.board[G.carrier.r]?.[G.carrier.c]?.piece?.team===opp;
+  if(aiHasBall){
+    score+=1000;
+    const d=distToGoal(G.carrier.r,G.carrier.c,aiTeam);
+    score+=(12-d)*280;
+    const cm=getMoves(G.carrier.r,G.carrier.c);
+    if(cm.some(m=>m.r===aiGoal&&GOAL_COLS.includes(m.c)))score+=50000;
+    const pts=getPassTargets(G.carrier.r,G.carrier.c);
+    for(const pt of pts){
+      if(pt.r===aiGoal&&GOAL_COLS.includes(pt.c))score+=8000;
+      const ptD=distToGoal(pt.r,pt.c,aiTeam);
+      if(ptD<d)score+=(d-ptD)*120;
+    }
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      if(G.board[r][c].piece?.team===aiTeam&&!(r===G.carrier.r&&c===G.carrier.c)){
+        const d2=distToGoal(r,c,aiTeam);
+        if(d2<=2)score+=2000;else if(d2<=4)score+=500;
+      }
+    }
+  } else if(oppHasBall){
+    score-=700;
+    const d=distToGoal(G.carrier.r,G.carrier.c,opp);
+    score-=(12-d)*160;
+    const om=getMoves(G.carrier.r,G.carrier.c);
+    if(om.some(m=>m.r===oppGoal&&GOAL_COLS.includes(m.c)))score-=50000;
+    let tacklers=0;
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      if(G.board[r][c].piece?.team===aiTeam&&getMoves(r,c).some(m=>m.r===G.carrier.r&&m.c===G.carrier.c))tacklers++;
+    }
+    score+=tacklers*80;
+  } else {
+    const{r:br,c:bc}=G.ball;
+    let myBestD=999;
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      const p=G.board[r][c].piece;if(!p||p.team!==aiTeam)continue;
+      const d=Math.abs(r-br)+Math.abs(c-bc);
+      if(d<myBestD)myBestD=d;
+    }
+    score-=myBestD*120;
+  }
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const p=G.board[r][c].piece;if(!p)continue;
+    if(p.team===aiTeam)score+=PIECE_VAL[p.type]*0.25;
+    else score-=PIECE_VAL[p.type]*0.25;
+  }
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const p=G.board[r][c].piece;if(!p)continue;
+    const adv=aiTeam==='p1'?(ROWS-1-r):r;
+    if(p.team===aiTeam)score+=adv*18;else score-=adv*8;
+  }
+  return score;
+}
+
+// ── Bot 2: Tactician ───────────────────────────────────────────────────────
+// Chess grandmaster — values piece count, mobility, passing options, and
+// king safety. Sets up the perfect position before delivering the final blow.
+function evaluateTactician(aiTeam){
+  const opp=aiTeam==='p1'?'p2':'p1';
+  const aiGoal=aiTeam==='p1'?P1_GOAL_ROW:P2_GOAL_ROW;
+  const oppGoal=aiTeam==='p1'?P2_GOAL_ROW:P1_GOAL_ROW;
+  let score=0;
+  const aiHasBall=G.carrier&&G.board[G.carrier.r]?.[G.carrier.c]?.piece?.team===aiTeam;
+  const oppHasBall=G.carrier&&G.board[G.carrier.r]?.[G.carrier.c]?.piece?.team===opp;
+  if(aiHasBall){
+    score+=800;
+    const d=distToGoal(G.carrier.r,G.carrier.c,aiTeam);
+    score+=(12-d)*90;
+    const cm=getMoves(G.carrier.r,G.carrier.c);
+    if(cm.some(m=>m.r===aiGoal&&GOAL_COLS.includes(m.c)))score+=30000;
+    const pts=getPassTargets(G.carrier.r,G.carrier.c);
+    score+=pts.length*80;
+    for(const pt of pts){
+      if(pt.r===aiGoal&&GOAL_COLS.includes(pt.c))score+=5000;
+      const ally=G.board[pt.r]?.[pt.c]?.piece;
+      if(ally&&ally.team===aiTeam){const d2=distToGoal(pt.r,pt.c,aiTeam);score+=(10-d2)*70;}
+    }
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      if(G.board[r][c].piece?.team===opp&&getMoves(r,c).some(m=>m.r===G.carrier.r&&m.c===G.carrier.c))score-=350;
+      if(G.board[r][c].piece?.team===aiTeam&&!(r===G.carrier.r&&c===G.carrier.c)&&distToGoal(r,c,aiTeam)<=1)score+=2000;
+    }
+  } else if(oppHasBall){
+    score-=800;
+    const d=distToGoal(G.carrier.r,G.carrier.c,opp);
+    score-=(12-d)*150;
+    const om=getMoves(G.carrier.r,G.carrier.c);
+    if(om.some(m=>m.r===oppGoal&&GOAL_COLS.includes(m.c)))score-=30000;
+    let tacklers=0;
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      if(G.board[r][c].piece?.team===aiTeam&&getMoves(r,c).some(m=>m.r===G.carrier.r&&m.c===G.carrier.c))tacklers++;
+    }
+    score+=tacklers*300;
+  } else {
+    const{r:br,c:bc}=G.ball;
+    let myD=999,oppD=999;
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      const p=G.board[r][c].piece;if(!p)continue;
+      const d=Math.abs(r-br)+Math.abs(c-bc);
+      if(p.team===aiTeam&&d<myD)myD=d;else if(p.team===opp&&d<oppD)oppD=d;
+    }
+    score+=(oppD-myD)*80;if(myD<oppD)score+=400;
+  }
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const p=G.board[r][c].piece;if(!p)continue;
+    const v=PIECE_VAL[p.type]*1.8;const pst=PST_CENTER(r,c);
+    if(p.team===aiTeam){score+=v+pst*3;}else{score-=v+pst*3;}
+  }
+  let myMob=0,oppMob=0;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const p=G.board[r][c].piece;if(!p)continue;
+    const mob=getMoves(r,c).length;
+    if(p.team===aiTeam)myMob+=mob;else oppMob+=mob;
+  }
+  score+=(myMob-oppMob)*10;
+  let aiKR=-1,aiKC=-1,opKR=-1,opKC=-1;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const p=G.board[r][c].piece;
+    if(p?.type==='K'){if(p.team===aiTeam){aiKR=r;aiKC=c;}else{opKR=r;opKC=c;}}
+  }
+  if(opKR>=0)for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    if(G.board[r][c].piece?.team===aiTeam&&getMoves(r,c).some(m=>m.r===opKR&&m.c===opKC))score+=600;
+  }
+  if(aiKR>=0)for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    if(G.board[r][c].piece?.team===opp&&getMoves(r,c).some(m=>m.r===aiKR&&m.c===aiKC))score-=600;
   }
   return score;
 }
@@ -477,6 +615,16 @@ self.onmessage=function(e){
       }
     } else if(aiDifficulty==='hard'){
       mv=iterativeDeepen(aiTeam,350);
+      if(!mv)mv=orderMoves(getAllMoves(aiTeam),aiTeam)[0]||null;
+    } else if(aiDifficulty==='striker'){
+      _evalOverride=evaluateStriker;
+      mv=iterativeDeepen(aiTeam,1000);
+      _evalOverride=null;
+      if(!mv)mv=orderMoves(getAllMoves(aiTeam),aiTeam)[0]||null;
+    } else if(aiDifficulty==='tactician'){
+      _evalOverride=evaluateTactician;
+      mv=iterativeDeepen(aiTeam,1000);
+      _evalOverride=null;
       if(!mv)mv=orderMoves(getAllMoves(aiTeam),aiTeam)[0]||null;
     } else {
       mv=iterativeDeepen(aiTeam,900);
