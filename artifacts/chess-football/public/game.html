@@ -1596,6 +1596,8 @@ function nextTurn(){
 
 function scoreGoal(team,extra=''){
   G.score[team]++;
+  // Lock the phase immediately so no AI move fires during the goal animation
+  G.phase='goal';
   playGoal();
   document.body.classList.remove('goal-shake');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -1615,6 +1617,7 @@ function scoreGoal(team,extra=''){
     if(G.score.p1>=WIN||G.score.p2>=WIN){showGameOver();return;}
     initBoard();
     G.turn=team==='p1'?'p2':'p1';
+    G.phase='playing';
     render();
     if(G.turn===G.aiTeam&&G.mode==='vsAI') setTimeout(runAI,200);
     if(G.mode==='aiVsAI'&&!G.paused) setTimeout(runAI,WATCH_SPEED_MS[G.watchSpeed]||1500);
