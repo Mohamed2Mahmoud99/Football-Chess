@@ -262,7 +262,7 @@ body{
   92% {transform:translate(3px,-2px) rotate(.5deg)}
   100%{transform:translate(0,0) rotate(0deg)}
 }
-body.goal-shake{animation:goalShake .65s cubic-bezier(.36,.07,.19,.97) both;transform-origin:center center}
+#gameScreen.goal-shake{animation:goalShake .65s cubic-bezier(.36,.07,.19,.97) both;transform-origin:center center}
 .gsub{font-size:14px;font-weight:300;color:rgba(242,237,228,.5);letter-spacing:.8px}
 .gconf{font-size:28px;margin-top:8px;letter-spacing:12px;filter:drop-shadow(0 0 20px rgba(255,255,255,.2))}
 
@@ -1599,10 +1599,11 @@ function scoreGoal(team,extra=''){
   // Lock the phase immediately so no AI move fires during the goal animation
   G.phase='goal';
   playGoal();
-  document.body.classList.remove('goal-shake');
+  const _gs=document.getElementById('gameScreen');
+  _gs.classList.remove('goal-shake');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    document.body.classList.add('goal-shake');
-    setTimeout(()=>document.body.classList.remove('goal-shake'),700);
+    _gs.classList.add('goal-shake');
+    setTimeout(()=>_gs.classList.remove('goal-shake'),700);
   }));
   document.getElementById('s1').textContent=G.score.p1;
   document.getElementById('s2').textContent=G.score.p2;
