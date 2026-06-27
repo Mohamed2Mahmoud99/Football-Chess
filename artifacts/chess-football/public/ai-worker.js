@@ -441,10 +441,10 @@ self.onmessage=function(e){
         mv=mediumBestMove(aiTeam);
       }
     } else if(aiDifficulty==='hard'){
-      mv=iterativeDeepen(aiTeam,500);
+      mv=iterativeDeepen(aiTeam,350);
       if(!mv)mv=orderMoves(getAllMoves(aiTeam),aiTeam)[0]||null;
     } else {
-      mv=iterativeDeepen(aiTeam,1400);
+      mv=iterativeDeepen(aiTeam,900);
       if(!mv)mv=orderMoves(getAllMoves(aiTeam),aiTeam)[0]||null;
     }
   } catch(err){

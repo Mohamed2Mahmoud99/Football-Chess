@@ -304,7 +304,7 @@ body.goal-shake{animation:goalShake .65s cubic-bezier(.36,.07,.19,.97) both;tran
 /* ═══════════════════════════════
    DRAG
 ═══════════════════════════════ */
-.pwrap.lifted{position:fixed;pointer-events:none;z-index:9999;opacity:.95;transform:scale(1.18)!important;filter:drop-shadow(0 12px 28px rgba(0,0,0,.9));transition:none!important}
+.pwrap.lifted{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;opacity:.95;will-change:transform;filter:drop-shadow(0 14px 32px rgba(0,0,0,.95));transition:none!important}
 .pwrap.drag-origin{opacity:.25;pointer-events:none}
 .cell.dg-over{outline:3px solid rgba(240,232,64,.9);outline-offset:-3px;background:rgba(240,232,64,.15)!important}
 
@@ -390,23 +390,23 @@ body.goal-shake{animation:goalShake .65s cubic-bezier(.36,.07,.19,.97) both;tran
 ═══════════════════════════════ */
 @keyframes pieceLift{
   from{filter:drop-shadow(0 4px 8px rgba(0,0,0,.65));transform:translateY(0) scale(1)}
-  to{filter:drop-shadow(0 18px 36px rgba(0,0,0,.9)) brightness(1.15);transform:translateY(-4px) scale(1.1)}
+  to{filter:drop-shadow(0 20px 40px rgba(0,0,0,.95)) brightness(1.2);transform:translateY(-5px) scale(1.12)}
 }
-.cell.sel .pwrap{animation:pieceLift .18s ease-out forwards}
+.cell.sel .pwrap{animation:pieceLift .12s ease-out forwards}
 
 @keyframes pieceArrive{
-  0%{transform:translateY(-10px) scale(1.14);opacity:.7}
-  55%{transform:translateY(3px) scale(.95)}
-  100%{transform:translateY(0) scale(1);opacity:1}
+  0%{transform:translateY(-8px) scale(1.12);opacity:.75;filter:brightness(1.3)}
+  60%{transform:translateY(2px) scale(.97)}
+  100%{transform:translateY(0) scale(1);opacity:1;filter:brightness(1)}
 }
-.pwrap.arrived{animation:pieceArrive .35s cubic-bezier(.34,1.56,.64,1) forwards}
+.pwrap.arrived{animation:pieceArrive .22s cubic-bezier(.22,1,.36,1) forwards}
 
 @keyframes captureBurst{
   0%{transform:scale(1) rotate(0deg);opacity:1;filter:brightness(1)}
-  30%{transform:scale(2.2) rotate(15deg);opacity:.9;filter:brightness(2) drop-shadow(0 0 12px rgba(232,184,74,1))}
-  100%{transform:scale(0) rotate(45deg);opacity:0;filter:brightness(3)}
+  25%{transform:scale(2.4) rotate(12deg);opacity:.95;filter:brightness(2.2) drop-shadow(0 0 14px rgba(232,184,74,1))}
+  100%{transform:scale(0) rotate(42deg);opacity:0;filter:brightness(3)}
 }
-.pwrap.captured{animation:captureBurst .38s cubic-bezier(.4,0,.6,1) forwards;pointer-events:none}
+.pwrap.captured{animation:captureBurst .28s cubic-bezier(.4,0,.6,1) forwards;pointer-events:none}
 
 /* ═══════════════════════════════
    ENHANCED HUD
@@ -1256,8 +1256,8 @@ function _moveGhost(e){
   if(!_drag.ghost) return;
   const x=e.clientX, y=e.clientY;
   const s=_drag.size||50;
-  _drag.ghost.style.left=(x-s/2)+'px';
-  _drag.ghost.style.top=(y-s/2)+'px';
+  // GPU-accelerated: translate + scale in one transform — no layout recalc, 60fps smooth
+  _drag.ghost.style.transform=`translate(${x-s/2}px,${y-s/2}px) scale(1.22)`;
 }
 
 function _cellFromPoint(x,y){
@@ -1591,7 +1591,7 @@ function nextTurn(){
   G.sel=null; G.moves=[]; G.passMode=false;
   document.getElementById('passBtn').classList.remove('on');
   render();
-  if(G.turn===G.aiTeam&&G.mode==='vsAI') setTimeout(runAI,550);
+  if(G.turn===G.aiTeam&&G.mode==='vsAI') setTimeout(runAI,120);
 }
 
 function scoreGoal(team,extra=''){
@@ -1616,7 +1616,7 @@ function scoreGoal(team,extra=''){
     initBoard();
     G.turn=team==='p1'?'p2':'p1';
     render();
-    if(G.turn===G.aiTeam&&G.mode==='vsAI') setTimeout(runAI,700);
+    if(G.turn===G.aiTeam&&G.mode==='vsAI') setTimeout(runAI,200);
     if(G.mode==='aiVsAI'&&!G.paused) setTimeout(runAI,WATCH_SPEED_MS[G.watchSpeed]||1500);
   },2600);
 }
@@ -1677,7 +1677,7 @@ function runAI(){
   };
 
   // Small visual delay so the "AI thinking…" badge is visible before we fire
-  const delay={easy:200,medium:200,hard:150,master:80}[effectiveDiff]||200;
+  const delay={easy:60,medium:60,hard:40,master:30}[effectiveDiff]||60;
   setTimeout(()=>{ if(G.phase==='playing'&&!G.paused) worker.postMessage(payload); },delay);
 }
 
@@ -2306,7 +2306,7 @@ function aiLogic(){
 
   // Master: iterative deepening alpha-beta with quiescence, depth 8, ELO 3000
   if(G.aiDifficulty==='master'){
-    const mv=iterativeDeepen(team,5000);
+    const mv=iterativeDeepen(team,900);
     if(!mv){
       const all=orderMoves(getAllMoves(team),team);
       if(all.length){ const x=all[0]; if(x.type==='pass') doPass(x.tr,x.tc); else doMove(x.fr,x.fc,x.tr,x.tc); return; }
@@ -2616,7 +2616,7 @@ function startGame(mode){
   render();
   addLog('⚽ Kick off!','');
   updateUndoBtn();
-  if(mode==='vsAI'&&G.turn===G.aiTeam) setTimeout(runAI,550);
+  if(mode==='vsAI'&&G.turn===G.aiTeam) setTimeout(runAI,120);
   if(mode==='aiVsAI') setTimeout(runAI,1000);
 }
 
@@ -2888,7 +2888,7 @@ function initHero(){
         newPwrap.classList.remove('arrived');
         void newPwrap.offsetWidth;
         newPwrap.classList.add('arrived');
-        setTimeout(()=>newPwrap.classList.remove('arrived'),400);
+        setTimeout(()=>newPwrap.classList.remove('arrived'),260);
       }
     });
   };
