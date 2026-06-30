@@ -703,20 +703,6 @@ body{
 .custom-close-btn{margin-top:20px;width:100%;padding:13px;border-radius:8px;border:1px solid rgba(200,146,42,.25);background:transparent;color:var(--dim);font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .15s}
 .custom-close-btn:hover{border-color:rgba(200,146,42,.5);color:var(--off)}
 
-/* ═══ KIT OVERLAY on pieces ═══ */
-.kit-overlay{
-  position:absolute;
-  top:30%;left:50%;
-  transform:translateX(-50%);
-  width:54%;height:44%;
-  object-fit:cover;
-  object-position:top center;
-  pointer-events:none;
-  z-index:3;
-  opacity:.92;
-  filter:drop-shadow(0 1px 4px rgba(0,0,0,.6));
-}
-
 /* ═══ Kit picker grid ═══ */
 .kit-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:2px}
 .kit-card{
@@ -1475,14 +1461,8 @@ function render(){
       const pc=pieceAt(r,c);
       if(pc){
         const key=(pc.team==='p1'?'w':'b')+pc.type;
-        const w=document.createElement('div');w.className='pwrap';w.innerHTML=SVG[key]||'';
-        if(window._kitUrl){
-          const ki=document.createElement('img');
-          ki.src=window._kitUrl;
-          ki.className='kit-overlay';
-          ki.alt='';
-          w.appendChild(ki);
-        }
+        const w=document.createElement('div');w.className='pwrap';
+        w.innerHTML=(_kitActive&&_kitPieceSVG[key])?_kitPieceSVG[key]:(SVG[key]||'');
         div.appendChild(w);
       }
       if(G.carrier&&G.carrier.r===r&&G.carrier.c===c){
@@ -3659,14 +3639,85 @@ function selectBoardTheme(card,light,dark){
     c.style.background=isLight?light:dark;
   });
 }
+/* ── Kit canvas compositing ── */
+const _kitPieceSVG={};
+let _kitActive=false;
+
+function _cropJerseyArms(url){
+  return new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>{
+      const W=img.naturalWidth,H=img.naturalHeight;
+      const cl=Math.round(W*0.28),cr=Math.round(W*0.28);
+      const canvas=document.createElement('canvas');
+      canvas.width=W-cl-cr; canvas.height=H;
+      canvas.getContext('2d').drawImage(img,-cl,0);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror=()=>resolve(url);
+    img.src=url;
+  });
+}
+
+async function _buildKitPieces(bodyDataUrl){
+  const KEYS=['wK','wQ','wR','wB','wN','wP','bK','bQ','bR','bB','bN','bP'];
+  const SIZE=200;
+  const jerseyImg=await new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>resolve(null);
+    img.src=bodyDataUrl;
+  });
+  if(!jerseyImg) return;
+  await Promise.all(KEYS.map(key=>new Promise(resolve=>{
+    const srcHtml=SVG[key]||'';
+    if(!srcHtml){resolve();return;}
+    const tmp=document.createElement('div');
+    tmp.innerHTML=srcHtml;
+    const imgEl=tmp.querySelector('img');
+    if(!imgEl){resolve();return;}
+    const pieceImg=new Image();
+    pieceImg.onload=()=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=SIZE; canvas.height=SIZE;
+      const ctx=canvas.getContext('2d');
+      // Draw base piece
+      ctx.drawImage(pieceImg,0,0,SIZE,SIZE);
+      // Paint jersey body ONLY where piece has non-transparent pixels
+      ctx.globalCompositeOperation='source-atop';
+      ctx.drawImage(jerseyImg,
+        Math.round(SIZE*0.04), Math.round(SIZE*0.28),
+        Math.round(SIZE*0.92), Math.round(SIZE*0.55));
+      ctx.globalCompositeOperation='source-over';
+      // Restore piece edges (re-draw piece at low opacity to keep piece detail visible)
+      ctx.globalAlpha=0.22;
+      ctx.globalCompositeOperation='source-over';
+      ctx.drawImage(pieceImg,0,0,SIZE,SIZE);
+      ctx.globalAlpha=1;
+      const dataUrl=canvas.toDataURL('image/png');
+      _kitPieceSVG[key]=`<img src="${dataUrl}" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))" alt=""/>`;
+      resolve();
+    };
+    pieceImg.onerror=()=>resolve();
+    pieceImg.src=imgEl.getAttribute('src');
+  })));
+}
+
 function selectKit(card,url){
   document.querySelectorAll('.kit-card').forEach(c=>c.classList.remove('active'));
   card.classList.add('active');
-  window._kitUrl=url||null;
-  // Re-render board if a game is in progress
-  if(typeof render==='function'&&typeof G!=='undefined'&&G&&G.phase==='playing'){
-    render();
+  if(!url){
+    _kitActive=false;
+    Object.keys(_kitPieceSVG).forEach(k=>delete _kitPieceSVG[k]);
+    window._kitUrl=null;
+    if(typeof render==='function'&&typeof G!=='undefined'&&G&&G.phase==='playing') render();
+    return;
   }
+  window._kitUrl=url;
+  _cropJerseyArms(url).then(body=>_buildKitPieces(body)).then(()=>{
+    _kitActive=true;
+    if(typeof render==='function'&&typeof G!=='undefined'&&G&&G.phase==='playing') render();
+  });
 }
 
 function selectGoalStyle(btn,color){
