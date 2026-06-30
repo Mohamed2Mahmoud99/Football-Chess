@@ -3659,6 +3659,43 @@ function _cropJerseyArms(url){
   });
 }
 
+/* Clone-stamp: replace sponsor-text zone with real jersey fabric from below it.
+   Works on solid and striped kits — no blur, stays sharp. */
+function _removeJerseyText(url){
+  return new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>{
+      const W=img.naturalWidth,H=img.naturalHeight;
+      const canvas=document.createElement('canvas');
+      canvas.width=W; canvas.height=H;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0);
+
+      // Sponsor-text zone: roughly 36 % – 70 % from top, inner-width only
+      const textTop=Math.round(H*0.36);
+      const textH  =Math.round(H*0.34);
+      const lx     =Math.round(W*0.08);
+      const tw     =Math.round(W*0.84);
+
+      // Source fabric: the band just below the text zone (72 % – 106 %)
+      // Drawing beyond the image bottom is safe — canvas clips it.
+      const srcTop =Math.round(H*0.72);
+
+      // Layer 1 – paste lower fabric into text zone
+      ctx.drawImage(canvas, lx,srcTop,tw,textH, lx,textTop,tw,textH);
+
+      // Layer 2 – very subtle 1px gaussian to feather any hard edge
+      ctx.filter='blur(1px)';
+      ctx.drawImage(canvas, lx,textTop,tw,textH, lx,textTop,tw,textH);
+      ctx.filter='none';
+
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror=()=>resolve(url);
+    img.src=url;
+  });
+}
+
 async function _buildKitPieces(bodyDataUrl){
   const KEYS=['wK','wQ','wR','wB','wN','wP','bK','bQ','bR','bB','bN','bP'];
   const SIZE=200;
@@ -3683,15 +3720,11 @@ async function _buildKitPieces(bodyDataUrl){
       const ctx=canvas.getContext('2d');
       // Draw base piece
       ctx.drawImage(pieceImg,0,0,SIZE,SIZE);
-      // Paint jersey body ONLY where piece has non-transparent pixels
-      // blur(7px) at this canvas size makes all text/sponsor logos illegible
-      // while keeping jersey colours, badge silhouette and stripe patterns intact
+      // Paint jersey body ONLY where piece has non-transparent pixels (no blur)
       ctx.globalCompositeOperation='source-atop';
-      ctx.filter='blur(7px)';
       ctx.drawImage(jerseyImg,
         Math.round(SIZE*0.04), Math.round(SIZE*0.28),
         Math.round(SIZE*0.92), Math.round(SIZE*0.55));
-      ctx.filter='none';
       ctx.globalCompositeOperation='source-over';
       // Restore piece edges (re-draw piece at low opacity to keep piece detail visible)
       ctx.globalAlpha=0.22;
@@ -3718,7 +3751,7 @@ function selectKit(card,url){
     return;
   }
   window._kitUrl=url;
-  _cropJerseyArms(url).then(body=>_buildKitPieces(body)).then(()=>{
+  _cropJerseyArms(url).then(body=>_removeJerseyText(body)).then(clean=>_buildKitPieces(clean)).then(()=>{
     _kitActive=true;
     if(typeof render==='function'&&typeof G!=='undefined'&&G&&G.phase==='playing') render();
   });
