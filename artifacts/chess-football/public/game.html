@@ -452,7 +452,7 @@ body{
 /* ═══════════════════════════════
    UPGRADE BUTTON (menu top-right)
 ═══════════════════════════════ */
-.upgrade-corner{position:fixed;top:18px;right:22px;z-index:50}
+.upgrade-corner{position:relative;z-index:1}
 .btn-upgrade{display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:40px;background:linear-gradient(135deg,#c8922a 0%,#e8b84a 50%,#c8922a 100%);background-size:200% auto;border:none;cursor:pointer;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#080500;box-shadow:0 4px 20px rgba(200,146,42,.35),0 0 0 1px rgba(232,184,74,.2);transition:all .2s;animation:upgradeShimmer 3s linear infinite}
 @keyframes upgradeShimmer{0%{background-position:0% center}100%{background-position:200% center}}
 .btn-upgrade:hover{box-shadow:0 6px 30px rgba(200,146,42,.55),0 0 0 1px rgba(232,184,74,.4);transform:translateY(-1px) scale(1.02)}
@@ -623,22 +623,133 @@ body{
 .btn-pause.paused{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.45);color:#fbbf24}
 /* hide human controls in aiVsAI mode */
 #gameScreen.aivsai .controls{display:none}
+
+/* ═══════════════════════════════
+   TOP-RIGHT CORNER — shared container
+═══════════════════════════════ */
+.top-right-corner{position:fixed;top:16px;right:18px;z-index:50;display:flex;align-items:center;gap:10px}
+
+/* ═══════════════════════════════
+   PROFILE / SITTING BUTTON
+═══════════════════════════════ */
+.profile-wrap{position:relative}
+.btn-profile{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:rgba(20,14,6,.85);border:1px solid rgba(200,146,42,.35);cursor:pointer;transition:all .2s;box-shadow:0 2px 12px rgba(0,0,0,.5);backdrop-filter:blur(8px);color:var(--off)}
+.btn-profile:hover{border-color:rgba(200,146,42,.7);background:rgba(30,20,8,.95);box-shadow:0 4px 20px rgba(0,0,0,.6);transform:translateY(-1px)}
+.btn-profile:active{transform:scale(.95)}
+.btn-profile svg{width:20px;height:20px;display:block}
+
+/* dropdown panel */
+.profile-dropdown{
+  position:absolute;top:calc(100% + 10px);right:0;
+  background:rgba(14,10,5,.97);
+  border:1px solid rgba(200,146,42,.22);
+  border-radius:10px;
+  padding:6px;
+  min-width:148px;
+  box-shadow:0 16px 48px rgba(0,0,0,.9),0 0 0 1px rgba(200,146,42,.08);
+  backdrop-filter:blur(12px);
+  display:none;
+  flex-direction:column;
+  gap:4px;
+  transform-origin:top right;
+  animation:dropIn .18s cubic-bezier(.16,1,.3,1) both;
+}
+.profile-dropdown.open{display:flex}
+@keyframes dropIn{from{opacity:0;transform:scale(.92) translateY(-6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+.dd-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:7px;background:transparent;border:none;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.4px;color:var(--off);transition:all .14s;width:100%;text-align:left}
+.dd-btn:hover{background:rgba(200,146,42,.1);color:var(--amber-l)}
+.dd-btn svg{width:15px;height:15px;flex-shrink:0;color:var(--dim)}
+.dd-btn:hover svg{color:var(--amber)}
+.dd-divider{height:1px;background:rgba(200,146,42,.12);margin:2px 6px}
+
+/* ═══════════════════════════════
+   SETTINGS OVERLAY
+═══════════════════════════════ */
+#settingsOverlay{position:fixed;inset:0;background:rgba(8,5,2,.9);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px)}
+#settingsOverlay.active{display:flex}
+.settings-panel{background:#120d07;border:1px solid rgba(200,146,42,.2);border-radius:14px;padding:32px 28px;max-width:380px;width:92%;box-shadow:0 40px 100px rgba(0,0,0,.98),0 0 0 1px rgba(200,146,42,.07)}
+.settings-panel h2{font-family:var(--serif);font-size:24px;font-style:italic;color:var(--off);margin-bottom:4px}
+.settings-panel .sp-sub{font-size:11px;color:var(--dim);margin-bottom:24px;letter-spacing:.3px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.settings-row:last-of-type{border-bottom:none}
+.settings-label{font-size:12px;font-weight:600;color:var(--off)}
+.settings-label span{display:block;font-size:10px;font-weight:400;color:var(--dim);margin-top:2px;letter-spacing:.2px}
+.sp-toggle{position:relative;width:42px;height:24px;border-radius:12px;background:var(--faint);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:background .2s;flex-shrink:0}
+.sp-toggle.on{background:var(--amber-d)}
+.sp-toggle-dot{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.sp-toggle.on .sp-toggle-dot{transform:translateX(18px)}
+.settings-close-btn{margin-top:20px;width:100%;padding:13px;border-radius:8px;border:1px solid rgba(200,146,42,.25);background:transparent;color:var(--dim);font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.settings-close-btn:hover{border-color:rgba(200,146,42,.5);color:var(--off)}
+
+/* ═══════════════════════════════
+   CUSTOM OVERLAY
+═══════════════════════════════ */
+#customOverlay{position:fixed;inset:0;background:rgba(8,5,2,.9);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px)}
+#customOverlay.active{display:flex}
+.custom-panel{background:#120d07;border:1px solid rgba(200,146,42,.2);border-radius:14px;padding:32px 28px;max-width:420px;width:92%;box-shadow:0 40px 100px rgba(0,0,0,.98),0 0 0 1px rgba(200,146,42,.07)}
+.custom-panel h2{font-family:var(--serif);font-size:24px;font-style:italic;color:var(--off);margin-bottom:4px}
+.custom-panel .cp-sub{font-size:11px;color:var(--dim);margin-bottom:24px;letter-spacing:.3px}
+.custom-sect{margin-bottom:20px}
+.custom-sect-lbl{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--amber);opacity:.8;margin-bottom:10px}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.theme-card{border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 8px;cursor:pointer;transition:all .15s;text-align:center;background:rgba(255,255,255,.02)}
+.theme-card:hover{border-color:rgba(200,146,42,.45);background:rgba(200,146,42,.07)}
+.theme-card.active{border-color:var(--amber);background:rgba(200,146,42,.12)}
+.theme-card .tc-swatch{display:flex;gap:3px;justify-content:center;margin-bottom:6px}
+.tc-sq{width:14px;height:14px;border-radius:2px}
+.theme-card .tc-name{font-size:10px;font-weight:600;color:var(--dim);letter-spacing:.3px}
+.theme-card.active .tc-name{color:var(--amber-l)}
+.custom-close-btn{margin-top:20px;width:100%;padding:13px;border-radius:8px;border:1px solid rgba(200,146,42,.25);background:transparent;color:var(--dim);font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.custom-close-btn:hover{border-color:rgba(200,146,42,.5);color:var(--off)}
+
 </style>
 </head>
 <body>
 
-<div class="upgrade-corner" id="upgradeCorner">
-  <button class="btn-upgrade" id="btnUpgrade" onclick="showPricing()">
-    <span class="crown">♛</span> Upgrade to Pro
-  </button>
-  <button class="pro-badge" id="btnProBadge" style="display:none" onclick="showPricing()" title="Manage your Pro subscription">
-    <span class="pro-badge-crown">♛</span>
-    <span class="pro-badge-text">
-      <span class="pro-badge-label">Pro Member</span>
-      <span class="pro-badge-sub">Active subscription</span>
-    </span>
-    <span class="pro-badge-dot"></span>
-  </button>
+<div class="top-right-corner">
+
+  <!-- Profile / Sitting button -->
+  <div class="profile-wrap" id="profileWrap">
+    <button class="btn-profile" id="btnProfile" onclick="toggleProfileMenu()" title="Account &amp; Settings" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+      </svg>
+    </button>
+    <div class="profile-dropdown" id="profileDropdown" role="menu" aria-label="Account menu">
+      <button class="dd-btn" role="menuitem" onclick="closeProfileMenu();showSettingsPanel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        Settings
+      </button>
+      <div class="dd-divider" role="separator"></div>
+      <button class="dd-btn" role="menuitem" onclick="closeProfileMenu();showCustomPanel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        Custom
+      </button>
+    </div>
+  </div>
+
+  <!-- Upgrade / Pro badge -->
+  <div class="upgrade-corner" id="upgradeCorner">
+    <button class="btn-upgrade" id="btnUpgrade" onclick="showPricing()">
+      <span class="crown">♛</span> Upgrade to Pro
+    </button>
+    <button class="pro-badge" id="btnProBadge" style="display:none" onclick="showPricing()" title="Manage your Pro subscription">
+      <span class="pro-badge-crown">♛</span>
+      <span class="pro-badge-text">
+        <span class="pro-badge-label">Pro Member</span>
+        <span class="pro-badge-sub">Active subscription</span>
+      </span>
+      <span class="pro-badge-dot"></span>
+    </button>
+  </div>
+
 </div>
 
 <div id="menuScreen" class="screen active">
@@ -971,6 +1082,111 @@ body{
       <li><strong>First goal wins</strong> the match</li>
     </ul>
     <button class="btn btn-gold" style="width:100%;margin-top:16px" onclick="document.getElementById('rulesOverlay').classList.remove('active')">Got it</button>
+  </div>
+</div>
+
+<!-- ═══════ SETTINGS OVERLAY ═══════ -->
+<div id="settingsOverlay">
+  <div class="settings-panel">
+    <h2>Settings</h2>
+    <p class="sp-sub">Customise your Chess Football experience</p>
+
+    <div class="settings-row">
+      <div class="settings-label">Sound Effects
+        <span>Piece moves, goals &amp; captures</span>
+      </div>
+      <div class="sp-toggle on" id="togSound" onclick="toggleSetting(this)">
+        <div class="sp-toggle-dot"></div>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-label">Move Hints
+        <span>Show valid move dots on board</span>
+      </div>
+      <div class="sp-toggle on" id="togHints" onclick="toggleSetting(this)">
+        <div class="sp-toggle-dot"></div>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-label">Animations
+        <span>Piece lift, capture burst &amp; goal shake</span>
+      </div>
+      <div class="sp-toggle on" id="togAnim" onclick="toggleSetting(this)">
+        <div class="sp-toggle-dot"></div>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-label">Auto-flip Board
+        <span>Rotate board each turn (2-player)</span>
+      </div>
+      <div class="sp-toggle" id="togAutoflip" onclick="toggleSetting(this)">
+        <div class="sp-toggle-dot"></div>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-label">Show Coordinates
+        <span>Rank &amp; file labels on the board</span>
+      </div>
+      <div class="sp-toggle on" id="togCoords" onclick="toggleSetting(this)">
+        <div class="sp-toggle-dot"></div>
+      </div>
+    </div>
+
+    <button class="settings-close-btn" onclick="closeSettingsPanel()">Close</button>
+  </div>
+</div>
+
+<!-- ═══════ CUSTOM OVERLAY ═══════ -->
+<div id="customOverlay">
+  <div class="custom-panel">
+    <h2>Custom</h2>
+    <p class="cp-sub">Personalise the board &amp; piece style</p>
+
+    <div class="custom-sect">
+      <div class="custom-sect-lbl">Board Theme</div>
+      <div class="theme-grid" id="boardThemeGrid">
+        <div class="theme-card active" onclick="selectBoardTheme(this,'#f0e6c4','#5a8030')" data-theme="classic">
+          <div class="tc-swatch"><div class="tc-sq" style="background:#f0e6c4"></div><div class="tc-sq" style="background:#5a8030"></div></div>
+          <div class="tc-name">Classic</div>
+        </div>
+        <div class="theme-card" onclick="selectBoardTheme(this,'#e8d5b0','#4a7a5a')" data-theme="forest">
+          <div class="tc-swatch"><div class="tc-sq" style="background:#e8d5b0"></div><div class="tc-sq" style="background:#4a7a5a"></div></div>
+          <div class="tc-name">Forest</div>
+        </div>
+        <div class="theme-card" onclick="selectBoardTheme(this,'#d9e4f0','#4a6a9a')" data-theme="ocean">
+          <div class="tc-swatch"><div class="tc-sq" style="background:#d9e4f0"></div><div class="tc-sq" style="background:#4a6a9a"></div></div>
+          <div class="tc-name">Ocean</div>
+        </div>
+        <div class="theme-card" onclick="selectBoardTheme(this,'#f0e0d0','#8a4a2a')" data-theme="walnut">
+          <div class="tc-swatch"><div class="tc-sq" style="background:#f0e0d0"></div><div class="tc-sq" style="background:#8a4a2a"></div></div>
+          <div class="tc-name">Walnut</div>
+        </div>
+        <div class="theme-card" onclick="selectBoardTheme(this,'#ddd8d0','#555050')" data-theme="slate">
+          <div class="tc-swatch"><div class="tc-sq" style="background:#ddd8d0"></div><div class="tc-sq" style="background:#555050"></div></div>
+          <div class="tc-name">Slate</div>
+        </div>
+        <div class="theme-card" onclick="selectBoardTheme(this,'#f5e6f0','#8a3a7a')" data-theme="rose">
+          <div class="tc-swatch"><div class="tc-sq" style="background:#f5e6f0"></div><div class="tc-sq" style="background:#8a3a7a"></div></div>
+          <div class="tc-name">Rose</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-sect">
+      <div class="custom-sect-lbl">Goal Zone Highlight</div>
+      <div class="opt-row">
+        <button class="opt-btn sel" id="gzAmber" onclick="selectGoalStyle(this,'rgba(200,146,42,.95)')">Amber</button>
+        <button class="opt-btn" id="gzBlue"  onclick="selectGoalStyle(this,'rgba(56,189,248,.9)')">Blue</button>
+        <button class="opt-btn" id="gzGreen" onclick="selectGoalStyle(this,'rgba(74,212,100,.9)')">Green</button>
+        <button class="opt-btn" id="gzRed"   onclick="selectGoalStyle(this,'rgba(232,80,64,.9)')">Red</button>
+      </div>
+    </div>
+
+    <button class="custom-close-btn" onclick="closeCustomPanel()">Done</button>
   </div>
 </div>
 
@@ -3293,7 +3509,93 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.getElementById('pricingOverlay').classList.contains('active')){
     closePricing();
   }
+  if(e.key==='Escape'){
+    closeProfileMenu();
+    closeSettingsPanel();
+    closeCustomPanel();
+  }
 });
+
+/* ── Profile / Settings menu ── */
+function toggleProfileMenu(){
+  const dd=document.getElementById('profileDropdown');
+  const btn=document.getElementById('btnProfile');
+  const isOpen=dd.classList.toggle('open');
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+function closeProfileMenu(){
+  document.getElementById('profileDropdown').classList.remove('open');
+  document.getElementById('btnProfile').setAttribute('aria-expanded','false');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click',function(e){
+  const wrap=document.getElementById('profileWrap');
+  if(wrap&&!wrap.contains(e.target)){
+    closeProfileMenu();
+  }
+});
+
+/* ── Settings panel ── */
+function showSettingsPanel(){
+  document.getElementById('settingsOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeSettingsPanel(){
+  document.getElementById('settingsOverlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+function toggleSetting(el){
+  const isOn=el.classList.toggle('on');
+  el.setAttribute('aria-checked', isOn ? 'true' : 'false');
+  const id=el.id;
+  if(id==='togCoords'){
+    const show=isOn;
+    const rl=document.getElementById('rankLabels');
+    const fl=document.getElementById('fileLabels');
+    if(rl) rl.style.visibility=show?'visible':'hidden';
+    if(fl) fl.style.visibility=show?'visible':'hidden';
+  }
+  if(id==='togHints'){
+    window._hintsEnabled=isOn;
+  }
+  if(id==='togAnim'){
+    window._animEnabled=isOn;
+    document.documentElement.style.setProperty('--anim-scale', isOn ? '1' : '0');
+  }
+}
+
+/* ── Custom panel ── */
+function showCustomPanel(){
+  document.getElementById('customOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeCustomPanel(){
+  document.getElementById('customOverlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+function selectBoardTheme(card,light,dark){
+  document.querySelectorAll('.theme-card').forEach(c=>c.classList.remove('active'));
+  card.classList.add('active');
+  document.documentElement.style.setProperty('--board-light',light);
+  document.documentElement.style.setProperty('--board-dark',dark);
+  // Re-render the board with the new colours
+  document.querySelectorAll('.cell').forEach(c=>{
+    const isLight=c.classList.contains('light');
+    c.style.background=isLight?light:dark;
+  });
+}
+function selectGoalStyle(btn,color){
+  ['gzAmber','gzBlue','gzGreen','gzRed'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.classList.remove('sel')}
+  });
+  btn.classList.add('sel');
+  // Build updated gz rule dynamically
+  let styleEl=document.getElementById('gzDynStyle');
+  if(!styleEl){styleEl=document.createElement('style');styleEl.id='gzDynStyle';document.head.appendChild(styleEl);}
+  styleEl.textContent=`.cell.gz{box-shadow:inset 0 0 0 3px ${color}!important}`;
+}
 </script>
 </body>
 </html>
