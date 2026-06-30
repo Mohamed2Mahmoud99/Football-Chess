@@ -3684,10 +3684,14 @@ async function _buildKitPieces(bodyDataUrl){
       // Draw base piece
       ctx.drawImage(pieceImg,0,0,SIZE,SIZE);
       // Paint jersey body ONLY where piece has non-transparent pixels
+      // blur(7px) at this canvas size makes all text/sponsor logos illegible
+      // while keeping jersey colours, badge silhouette and stripe patterns intact
       ctx.globalCompositeOperation='source-atop';
+      ctx.filter='blur(7px)';
       ctx.drawImage(jerseyImg,
         Math.round(SIZE*0.04), Math.round(SIZE*0.28),
         Math.round(SIZE*0.92), Math.round(SIZE*0.55));
+      ctx.filter='none';
       ctx.globalCompositeOperation='source-over';
       // Restore piece edges (re-draw piece at low opacity to keep piece detail visible)
       ctx.globalAlpha=0.22;
