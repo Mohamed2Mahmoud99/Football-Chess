@@ -707,7 +707,7 @@ body{
 </head>
 <body>
 
-<div class="top-right-corner">
+<div class="top-right-corner" id="topRightCorner">
 
   <!-- Profile / Sitting button -->
   <div class="profile-wrap" id="profileWrap">
@@ -3503,6 +3503,17 @@ function showCheckoutSuccess(){
     <button class="btn btn-gold" style="max-width:240px;margin:28px auto 0" onclick="closePricing()">Start Playing →</button>
   </div>`;
 }
+
+// Hide corner buttons during gameplay, show only on menu
+(function(){
+  const corner=document.getElementById('topRightCorner');
+  const gs=document.getElementById('gameScreen');
+  function syncCorner(){
+    corner.style.display=gs.classList.contains('active')?'none':'flex';
+  }
+  syncCorner();
+  new MutationObserver(syncCorner).observe(gs,{attributes:true,attributeFilter:['class']});
+})();
 
 // Close on Escape key
 document.addEventListener('keydown',e=>{
