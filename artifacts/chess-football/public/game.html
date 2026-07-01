@@ -3692,36 +3692,39 @@ function _cropJerseyArms(url){
 }
 
 /* Clone-stamp: replace sponsor-text zone with real jersey fabric from below it.
-   Works on solid and striped kits — no blur, stays sharp. */
+   Uses a frozen snapshot canvas as the copy source to avoid self-draw issues. */
 function _removeJerseyText(url){
   return new Promise(resolve=>{
     const img=new Image();
     img.onload=()=>{
-      const W=img.naturalWidth,H=img.naturalHeight;
-      const canvas=document.createElement('canvas');
-      canvas.width=W; canvas.height=H;
-      const ctx=canvas.getContext('2d');
-      ctx.drawImage(img,0,0);
+      try{
+        const W=img.naturalWidth,H=img.naturalHeight;
 
-      // Sponsor-text zone: roughly 36 % – 70 % from top, inner-width only
-      const textTop=Math.round(H*0.36);
-      const textH  =Math.round(H*0.34);
-      const lx     =Math.round(W*0.08);
-      const tw     =Math.round(W*0.84);
+        // canvas = working destination
+        const canvas=document.createElement('canvas');
+        canvas.width=W; canvas.height=H;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(img,0,0);
 
-      // Source fabric: the band just below the text zone (72 % – 106 %)
-      // Drawing beyond the image bottom is safe — canvas clips it.
-      const srcTop =Math.round(H*0.72);
+        // snap = frozen read-only copy so we never draw a canvas onto itself
+        const snap=document.createElement('canvas');
+        snap.width=W; snap.height=H;
+        snap.getContext('2d').drawImage(img,0,0);
 
-      // Layer 1 – paste lower fabric into text zone
-      ctx.drawImage(canvas, lx,srcTop,tw,textH, lx,textTop,tw,textH);
+        const textTop=Math.round(H*0.36);
+        const textH  =Math.round(H*0.34);
+        const lx     =Math.round(W*0.08);
+        const tw     =Math.round(W*0.84);
+        const srcTop =Math.round(H*0.72);
 
-      // Layer 2 – very subtle 1px gaussian to feather any hard edge
-      ctx.filter='blur(1px)';
-      ctx.drawImage(canvas, lx,textTop,tw,textH, lx,textTop,tw,textH);
-      ctx.filter='none';
+        // Paste lower-body fabric over the text zone
+        ctx.drawImage(snap, lx,srcTop,tw,textH, lx,textTop,tw,textH);
 
-      resolve(canvas.toDataURL('image/png'));
+        resolve(canvas.toDataURL('image/png'));
+      }catch(e){
+        console.warn('_removeJerseyText failed, using raw jersey:',e);
+        resolve(url);   // fall back to the arm-cropped jersey as-is
+      }
     };
     img.onerror=()=>resolve(url);
     img.src=url;
@@ -3742,7 +3745,7 @@ const _kitZones={
 };
 
 async function _buildKitPieces(bodyDataUrl, keys, store){
-  const SIZE=256;  // higher res for crisper result at any display density
+  const SIZE=256;
 
   const jerseyImg=await new Promise(resolve=>{
     const img=new Image();
@@ -3762,53 +3765,41 @@ async function _buildKitPieces(bodyDataUrl, keys, store){
 
     const pieceImg=new Image();
     pieceImg.onload=()=>{
-      const type=key[1];                            // 'K','Q','R','B','N','P'
-      const z=_kitZones[type]||[0.26,0.48,0.06,0.88];
-      const jTop=Math.round(SIZE*z[0]);
-      const jH  =Math.round(SIZE*z[1]);
-      const jL  =Math.round(SIZE*z[2]);
-      const jW  =Math.round(SIZE*z[3]);
+      try{
+        const type=key[1];  // 'K','Q','R','B','N','P'
+        const z=_kitZones[type]||[0.26,0.48,0.06,0.88];
+        const jTop=Math.round(SIZE*z[0]);
+        const jH  =Math.round(SIZE*z[1]);
+        const jL  =Math.round(SIZE*z[2]);
+        const jW  =Math.round(SIZE*z[3]);
 
-      /* ── Canvas A: base piece (full quality) ── */
-      const cA=document.createElement('canvas');
-      cA.width=SIZE; cA.height=SIZE;
-      const ctxA=cA.getContext('2d');
-      ctxA.drawImage(pieceImg,0,0,SIZE,SIZE);
+        const canvas=document.createElement('canvas');
+        canvas.width=SIZE; canvas.height=SIZE;
+        const ctx=canvas.getContext('2d');
 
-      /* ── Canvas B: jersey clipped to piece silhouette ──
-         Draw piece first (creates alpha mask), then source-atop
-         paints the jersey only where piece pixels exist.          */
-      const cB=document.createElement('canvas');
-      cB.width=SIZE; cB.height=SIZE;
-      const ctxB=cB.getContext('2d');
-      ctxB.drawImage(pieceImg,0,0,SIZE,SIZE);
-      ctxB.globalCompositeOperation='source-atop';
-      ctxB.drawImage(jerseyImg, jL, jTop, jW, jH);
-      ctxB.globalCompositeOperation='source-over';
+        // 1. Full piece — establishes the silhouette
+        ctx.drawImage(pieceImg,0,0,SIZE,SIZE);
 
-      /* ── Feather the bottom edge of the jersey zone ──
-         Gradient erase so the kit fades into the piece base
-         rather than ending with a hard line.                       */
-      const fadeH=Math.round(jH*0.22);
-      const fadeGrad=ctxB.createLinearGradient(0,jTop+jH-fadeH,0,jTop+jH);
-      fadeGrad.addColorStop(0,'rgba(0,0,0,0)');
-      fadeGrad.addColorStop(1,'rgba(0,0,0,1)');
-      ctxB.globalCompositeOperation='destination-out';
-      ctxB.fillStyle=fadeGrad;
-      ctxB.fillRect(jL,jTop+jH-fadeH,jW,fadeH);
-      ctxB.globalCompositeOperation='source-over';
+        // 2. Jersey stamped ONLY onto piece pixels (source-atop clips to silhouette).
+        //    78 % opacity so the piece's own texture bleeds through.
+        ctx.globalCompositeOperation='source-atop';
+        ctx.globalAlpha=0.78;
+        ctx.drawImage(jerseyImg, jL, jTop, jW, jH);
+        ctx.globalAlpha=1;
+        ctx.globalCompositeOperation='source-over';
 
-      /* ── Composite B onto A with 'color' blend mode ──
-         'color' = jersey Hue+Saturation applied to piece Luminance.
-         The 3D shading and highlights of the piece are fully preserved;
-         only the colour changes to the jersey colour.               */
-      ctxA.globalCompositeOperation='color';
-      ctxA.globalAlpha=0.82;          // 82% colourisation; 18% original piece tint
-      ctxA.drawImage(cB,0,0);
-      ctxA.globalAlpha=1;
-      ctxA.globalCompositeOperation='source-over';
+        // 3. Restore piece 3D shading/highlights at 32 % so the jersey
+        //    looks painted on rather than a flat sticker.
+        ctx.globalAlpha=0.32;
+        ctx.drawImage(pieceImg,0,0,SIZE,SIZE);
+        ctx.globalAlpha=1;
 
-      store[key]=`<img src="${cA.toDataURL('image/png')}" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))" alt=""/>`;
+        store[key]=`<img src="${canvas.toDataURL('image/png')}" `+
+          `style="width:100%;height:100%;object-fit:contain;`+
+          `filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))" alt=""/>`;
+      }catch(e){
+        console.error('kit build error',key,e);
+      }
       resolve();
     };
     pieceImg.onerror=()=>resolve();
