@@ -685,51 +685,140 @@ body{
 /* ═══════════════════════════════
    CUSTOM OVERLAY
 ═══════════════════════════════ */
-#customOverlay{position:fixed;inset:0;background:rgba(8,5,2,.9);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px)}
+/* ═══ Custom overlay & panel shell ═══ */
+#customOverlay{position:fixed;inset:0;background:rgba(4,2,1,.88);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(14px);padding:16px}
 #customOverlay.active{display:flex}
-.custom-panel{background:#120d07;border:1px solid rgba(200,146,42,.2);border-radius:14px;padding:32px 28px;max-width:420px;width:92%;box-shadow:0 40px 100px rgba(0,0,0,.98),0 0 0 1px rgba(200,146,42,.07)}
-.custom-panel h2{font-family:var(--serif);font-size:24px;font-style:italic;color:var(--off);margin-bottom:4px}
-.custom-panel .cp-sub{font-size:11px;color:var(--dim);margin-bottom:24px;letter-spacing:.3px}
-.custom-sect{margin-bottom:20px}
-.custom-sect-lbl{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--amber);opacity:.8;margin-bottom:10px}
-.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
-.theme-card{border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 8px;cursor:pointer;transition:all .15s;text-align:center;background:rgba(255,255,255,.02)}
+.custom-panel{
+  background:#120d07;
+  border:1px solid rgba(200,146,42,.22);
+  border-radius:16px;
+  width:100%;max-width:560px;
+  max-height:92vh;
+  display:flex;flex-direction:column;
+  box-shadow:0 48px 120px rgba(0,0,0,.98),0 0 0 1px rgba(200,146,42,.06);
+  overflow:hidden;
+}
+
+/* sticky header */
+.cp-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 26px 18px;
+  border-bottom:1px solid rgba(200,146,42,.1);
+  flex-shrink:0;
+}
+.cp-header-text h2{font-family:var(--serif);font-size:22px;font-style:italic;color:var(--off);margin:0 0 2px}
+.cp-header-text p{font-size:11px;color:var(--dim);letter-spacing:.3px;margin:0}
+.cp-close-x{
+  width:32px;height:32px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.03);
+  color:var(--dim);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;flex-shrink:0;
+}
+.cp-close-x:hover{border-color:rgba(200,146,42,.4);color:var(--off);background:rgba(200,146,42,.08)}
+.cp-close-x svg{width:14px;height:14px}
+
+/* scrollable body */
+.cp-body{flex:1;overflow-y:auto;padding:22px 26px;scroll-behavior:smooth}
+.cp-body::-webkit-scrollbar{width:4px}
+.cp-body::-webkit-scrollbar-track{background:transparent}
+.cp-body::-webkit-scrollbar-thumb{background:rgba(200,146,42,.25);border-radius:2px}
+
+/* section rows */
+.custom-sect{margin-bottom:24px}
+.custom-sect:last-child{margin-bottom:0}
+.custom-sect-lbl{
+  font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:var(--amber);opacity:.75;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.custom-sect-lbl::after{content:'';flex:1;height:1px;background:rgba(200,146,42,.12)}
+
+/* ── Board Theme ── */
+.theme-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.theme-card{
+  border:1px solid rgba(255,255,255,.08);border-radius:8px;
+  padding:9px 4px 7px;cursor:pointer;transition:all .15s;
+  text-align:center;background:rgba(255,255,255,.02);
+}
 .theme-card:hover{border-color:rgba(200,146,42,.45);background:rgba(200,146,42,.07)}
 .theme-card.active{border-color:var(--amber);background:rgba(200,146,42,.12)}
-.theme-card .tc-swatch{display:flex;gap:3px;justify-content:center;margin-bottom:6px}
-.tc-sq{width:14px;height:14px;border-radius:2px}
-.theme-card .tc-name{font-size:10px;font-weight:600;color:var(--dim);letter-spacing:.3px}
+/* mini 2×2 chess board swatch */
+.tc-board{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:26px;height:26px;border-radius:3px;overflow:hidden;margin:0 auto 6px}
+.tc-sq{width:100%;height:100%}
+.theme-card .tc-name{font-size:9px;font-weight:600;color:var(--dim);letter-spacing:.2px}
 .theme-card.active .tc-name{color:var(--amber-l)}
-.custom-close-btn{margin-top:20px;width:100%;padding:13px;border-radius:8px;border:1px solid rgba(200,146,42,.25);background:transparent;color:var(--dim);font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .15s}
-.custom-close-btn:hover{border-color:rgba(200,146,42,.5);color:var(--off)}
 
-/* ═══ Background picker ═══ */
-.bg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
-.bg-card{border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 6px;cursor:pointer;transition:all .15s;text-align:center;background:rgba(255,255,255,.02)}
+/* ── Goal Zone ── */
+.gz-row{display:flex;gap:8px}
+.gz-pill{
+  flex:1;padding:9px 4px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.02);
+  color:var(--dim);font-family:var(--sans);font-size:11px;font-weight:600;
+  cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.gz-pill:hover{border-color:rgba(200,146,42,.4);background:rgba(200,146,42,.07);color:var(--off)}
+.gz-pill.sel{border-color:var(--amber);background:rgba(200,146,42,.13);color:var(--amber-l)}
+.gz-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ── Background ── */
+.bg-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.bg-card{
+  border:1px solid rgba(255,255,255,.08);border-radius:8px;
+  padding:8px 4px 7px;cursor:pointer;transition:all .15s;
+  text-align:center;background:rgba(255,255,255,.02);
+}
 .bg-card:hover{border-color:rgba(200,146,42,.45);background:rgba(200,146,42,.07)}
 .bg-card.active{border-color:var(--amber);background:rgba(200,146,42,.12)}
-.bg-swatch{width:100%;height:24px;border-radius:4px;margin-bottom:6px}
-.bg-card .bg-name{font-size:10px;font-weight:600;color:var(--dim);letter-spacing:.3px}
+.bg-swatch{width:100%;height:28px;border-radius:4px;margin-bottom:6px}
+.bg-card .bg-name{font-size:9px;font-weight:600;color:var(--dim);letter-spacing:.2px}
 .bg-card.active .bg-name{color:var(--amber-l)}
 
-/* ═══ Kit picker grid ═══ */
-.kit-team-label{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin-top:10px;margin-bottom:4px}
-.kit-team-label:first-child{margin-top:0}
-.kit-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:2px}
+/* ── Kits ── */
+.kits-teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kit-team-box{
+  border:1px solid rgba(255,255,255,.07);border-radius:10px;
+  padding:12px 10px;background:rgba(255,255,255,.015);
+}
+.kit-team-hdr{
+  display:flex;align-items:center;gap:7px;
+  font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:var(--dim);margin-bottom:10px;
+}
+.kit-team-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
+.kit-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .kit-card{
-  border:1px solid rgba(255,255,255,.1);
-  border-radius:8px;padding:7px 4px 6px;
+  border:1px solid rgba(255,255,255,.08);border-radius:7px;
+  padding:8px 4px 6px;
   cursor:pointer;transition:all .15s;
   text-align:center;background:rgba(255,255,255,.02);
   display:flex;flex-direction:column;align-items:center;gap:4px;
 }
 .kit-card:hover{border-color:rgba(200,146,42,.45);background:rgba(200,146,42,.07)}
 .kit-card.active{border-color:var(--amber);background:rgba(200,146,42,.13)}
-.kit-card.disabled{opacity:.3;pointer-events:none;filter:grayscale(1)}
-.kit-card .kit-thumb{width:36px;height:36px;object-fit:contain;border-radius:4px;display:block;margin:0 auto}
-.kit-card .kit-none-icon{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--faint);border:1px dashed rgba(255,255,255,.15);border-radius:4px;margin:0 auto}
-.kit-card .kit-name{font-size:9px;font-weight:600;color:var(--dim);letter-spacing:.3px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kit-card.disabled{opacity:.28;pointer-events:none;filter:grayscale(1)}
+.kit-card .kit-thumb{width:38px;height:38px;object-fit:contain;border-radius:4px;display:block;margin:0 auto}
+.kit-card .kit-none-icon{width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:18px;color:rgba(255,255,255,.2);border:1px dashed rgba(255,255,255,.14);border-radius:4px;margin:0 auto}
+.kit-card .kit-name{font-size:8.5px;font-weight:600;color:var(--dim);letter-spacing:.2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .kit-card.active .kit-name{color:var(--amber-l)}
+
+/* sticky footer */
+.cp-footer{
+  padding:16px 26px;border-top:1px solid rgba(200,146,42,.1);
+  flex-shrink:0;
+}
+.custom-close-btn{
+  width:100%;padding:13px;border-radius:9px;
+  border:none;
+  background:linear-gradient(135deg,rgba(200,146,42,.22) 0%,rgba(200,146,42,.14) 100%);
+  color:var(--amber-l);font-family:var(--sans);font-size:11px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s;
+  border:1px solid rgba(200,146,42,.3);
+}
+.custom-close-btn:hover{background:linear-gradient(135deg,rgba(200,146,42,.35) 0%,rgba(200,146,42,.22) 100%);border-color:rgba(200,146,42,.55);color:var(--off)}
 
 </style>
 </head>
@@ -1171,132 +1260,177 @@ body{
 <!-- ═══════ CUSTOM OVERLAY ═══════ -->
 <div id="customOverlay">
   <div class="custom-panel">
-    <h2>Custom</h2>
-    <p class="cp-sub">Personalise the board &amp; piece style</p>
 
-    <div class="custom-sect">
-      <div class="custom-sect-lbl">Board Theme</div>
-      <div class="theme-grid" id="boardThemeGrid">
-        <div class="theme-card active" onclick="selectBoardTheme(this,'#f0e6c4','#5a8030')" data-theme="classic">
-          <div class="tc-swatch"><div class="tc-sq" style="background:#f0e6c4"></div><div class="tc-sq" style="background:#5a8030"></div></div>
-          <div class="tc-name">Classic</div>
-        </div>
-        <div class="theme-card" onclick="selectBoardTheme(this,'#e8d5b0','#4a7a5a')" data-theme="forest">
-          <div class="tc-swatch"><div class="tc-sq" style="background:#e8d5b0"></div><div class="tc-sq" style="background:#4a7a5a"></div></div>
-          <div class="tc-name">Forest</div>
-        </div>
-        <div class="theme-card" onclick="selectBoardTheme(this,'#d9e4f0','#4a6a9a')" data-theme="ocean">
-          <div class="tc-swatch"><div class="tc-sq" style="background:#d9e4f0"></div><div class="tc-sq" style="background:#4a6a9a"></div></div>
-          <div class="tc-name">Ocean</div>
-        </div>
-        <div class="theme-card" onclick="selectBoardTheme(this,'#f0e0d0','#8a4a2a')" data-theme="walnut">
-          <div class="tc-swatch"><div class="tc-sq" style="background:#f0e0d0"></div><div class="tc-sq" style="background:#8a4a2a"></div></div>
-          <div class="tc-name">Walnut</div>
-        </div>
-        <div class="theme-card" onclick="selectBoardTheme(this,'#ddd8d0','#555050')" data-theme="slate">
-          <div class="tc-swatch"><div class="tc-sq" style="background:#ddd8d0"></div><div class="tc-sq" style="background:#555050"></div></div>
-          <div class="tc-name">Slate</div>
-        </div>
-        <div class="theme-card" onclick="selectBoardTheme(this,'#f5e6f0','#8a3a7a')" data-theme="rose">
-          <div class="tc-swatch"><div class="tc-sq" style="background:#f5e6f0"></div><div class="tc-sq" style="background:#8a3a7a"></div></div>
-          <div class="tc-name">Rose</div>
-        </div>
+    <!-- sticky header -->
+    <div class="cp-header">
+      <div class="cp-header-text">
+        <h2>Custom</h2>
+        <p>Personalise the board &amp; piece style</p>
       </div>
+      <button class="cp-close-x" onclick="closeCustomPanel()" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
     </div>
 
-    <div class="custom-sect">
-      <div class="custom-sect-lbl">Goal Zone Highlight</div>
-      <div class="opt-row">
-        <button class="opt-btn sel" id="gzAmber" onclick="selectGoalStyle(this,'rgba(200,146,42,.95)')">Amber</button>
-        <button class="opt-btn" id="gzBlue"  onclick="selectGoalStyle(this,'rgba(56,189,248,.9)')">Blue</button>
-        <button class="opt-btn" id="gzGreen" onclick="selectGoalStyle(this,'rgba(74,212,100,.9)')">Green</button>
-        <button class="opt-btn" id="gzRed"   onclick="selectGoalStyle(this,'rgba(232,80,64,.9)')">Red</button>
+    <!-- scrollable body -->
+    <div class="cp-body">
+
+      <!-- Board Theme -->
+      <div class="custom-sect">
+        <div class="custom-sect-lbl">Board Theme</div>
+        <div class="theme-grid" id="boardThemeGrid">
+          <div class="theme-card active" onclick="selectBoardTheme(this,'#f0e6c4','#5a8030')">
+            <div class="tc-board"><div class="tc-sq" style="background:#f0e6c4"></div><div class="tc-sq" style="background:#5a8030"></div><div class="tc-sq" style="background:#5a8030"></div><div class="tc-sq" style="background:#f0e6c4"></div></div>
+            <div class="tc-name">Classic</div>
+          </div>
+          <div class="theme-card" onclick="selectBoardTheme(this,'#e8d5b0','#4a7a5a')">
+            <div class="tc-board"><div class="tc-sq" style="background:#e8d5b0"></div><div class="tc-sq" style="background:#4a7a5a"></div><div class="tc-sq" style="background:#4a7a5a"></div><div class="tc-sq" style="background:#e8d5b0"></div></div>
+            <div class="tc-name">Forest</div>
+          </div>
+          <div class="theme-card" onclick="selectBoardTheme(this,'#d9e4f0','#4a6a9a')">
+            <div class="tc-board"><div class="tc-sq" style="background:#d9e4f0"></div><div class="tc-sq" style="background:#4a6a9a"></div><div class="tc-sq" style="background:#4a6a9a"></div><div class="tc-sq" style="background:#d9e4f0"></div></div>
+            <div class="tc-name">Ocean</div>
+          </div>
+          <div class="theme-card" onclick="selectBoardTheme(this,'#f0e0d0','#8a4a2a')">
+            <div class="tc-board"><div class="tc-sq" style="background:#f0e0d0"></div><div class="tc-sq" style="background:#8a4a2a"></div><div class="tc-sq" style="background:#8a4a2a"></div><div class="tc-sq" style="background:#f0e0d0"></div></div>
+            <div class="tc-name">Walnut</div>
+          </div>
+          <div class="theme-card" onclick="selectBoardTheme(this,'#ddd8d0','#555050')">
+            <div class="tc-board"><div class="tc-sq" style="background:#ddd8d0"></div><div class="tc-sq" style="background:#555050"></div><div class="tc-sq" style="background:#555050"></div><div class="tc-sq" style="background:#ddd8d0"></div></div>
+            <div class="tc-name">Slate</div>
+          </div>
+          <div class="theme-card" onclick="selectBoardTheme(this,'#f5e6f0','#8a3a7a')">
+            <div class="tc-board"><div class="tc-sq" style="background:#f5e6f0"></div><div class="tc-sq" style="background:#8a3a7a"></div><div class="tc-sq" style="background:#8a3a7a"></div><div class="tc-sq" style="background:#f5e6f0"></div></div>
+            <div class="tc-name">Rose</div>
+          </div>
+        </div>
       </div>
+
+      <!-- Background -->
+      <div class="custom-sect">
+        <div class="custom-sect-lbl">Background</div>
+        <div class="bg-grid" id="bgGrid">
+          <div class="bg-card active" onclick="selectAppBg(this,'pitch')">
+            <div class="bg-swatch" style="background:linear-gradient(135deg,#1c1008 0%,#0e0a05 100%)"></div>
+            <div class="bg-name">Pitch</div>
+          </div>
+          <div class="bg-card" onclick="selectAppBg(this,'midnight')">
+            <div class="bg-swatch" style="background:linear-gradient(135deg,#0a0a1a 0%,#0d1b2a 100%)"></div>
+            <div class="bg-name">Midnight</div>
+          </div>
+          <div class="bg-card" onclick="selectAppBg(this,'dusk')">
+            <div class="bg-swatch" style="background:linear-gradient(135deg,#2d1b0e 0%,#1a0a1a 100%)"></div>
+            <div class="bg-name">Dusk</div>
+          </div>
+          <div class="bg-card" onclick="selectAppBg(this,'velvet')">
+            <div class="bg-swatch" style="background:linear-gradient(135deg,#1a0d1a 0%,#0d0a1a 100%)"></div>
+            <div class="bg-name">Velvet</div>
+          </div>
+          <div class="bg-card" onclick="selectAppBg(this,'forest')">
+            <div class="bg-swatch" style="background:linear-gradient(135deg,#051a08 0%,#0a1a10 100%)"></div>
+            <div class="bg-name">Forest</div>
+          </div>
+          <div class="bg-card" onclick="selectAppBg(this,'crimson')">
+            <div class="bg-swatch" style="background:linear-gradient(135deg,#2d0e0e 0%,#1a0505 100%)"></div>
+            <div class="bg-name">Crimson</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Goal Zone -->
+      <div class="custom-sect">
+        <div class="custom-sect-lbl">Goal Zone Highlight</div>
+        <div class="gz-row">
+          <button class="gz-pill sel" id="gzAmber" onclick="selectGoalStyle(this,'rgba(200,146,42,.95)')">
+            <span class="gz-dot" style="background:#c8922a"></span>Amber
+          </button>
+          <button class="gz-pill" id="gzBlue" onclick="selectGoalStyle(this,'rgba(56,189,248,.9)')">
+            <span class="gz-dot" style="background:#38bdf8"></span>Blue
+          </button>
+          <button class="gz-pill" id="gzGreen" onclick="selectGoalStyle(this,'rgba(74,212,100,.9)')">
+            <span class="gz-dot" style="background:#4ad464"></span>Green
+          </button>
+          <button class="gz-pill" id="gzRed" onclick="selectGoalStyle(this,'rgba(232,80,64,.9)')">
+            <span class="gz-dot" style="background:#e85040"></span>Red
+          </button>
+        </div>
+      </div>
+
+      <!-- Kits -->
+      <div class="custom-sect">
+        <div class="custom-sect-lbl">Kits</div>
+        <div class="kits-teams">
+
+          <!-- Team 1 -->
+          <div class="kit-team-box">
+            <div class="kit-team-hdr">
+              <span class="kit-team-dot" style="background:#f0e6c4"></span>Team 1 · White
+            </div>
+            <div class="kit-grid" id="kitGrid1">
+              <div class="kit-card active" data-url="" onclick="selectKit(1,this,null)">
+                <div class="kit-none-icon">—</div>
+                <div class="kit-name">None</div>
+              </div>
+              <div class="kit-card" data-url="kit_liverpool.png" onclick="selectKit(1,this,'kit_liverpool.png')">
+                <img src="kit_liverpool.png" class="kit-thumb" alt="Liverpool"/>
+                <div class="kit-name">Liverpool</div>
+              </div>
+              <div class="kit-card" data-url="kit_mancity.png" onclick="selectKit(1,this,'kit_mancity.png')">
+                <img src="kit_mancity.png" class="kit-thumb" alt="Man City"/>
+                <div class="kit-name">Man City</div>
+              </div>
+              <div class="kit-card" data-url="kit_barcelona.png" onclick="selectKit(1,this,'kit_barcelona.png')">
+                <img src="kit_barcelona.png" class="kit-thumb" alt="Barcelona"/>
+                <div class="kit-name">Barça</div>
+              </div>
+              <div class="kit-card" data-url="kit_realmadrid.png" onclick="selectKit(1,this,'kit_realmadrid.png')">
+                <img src="kit_realmadrid.png" class="kit-thumb" alt="Real Madrid"/>
+                <div class="kit-name">Real Madrid</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Team 2 -->
+          <div class="kit-team-box">
+            <div class="kit-team-hdr">
+              <span class="kit-team-dot" style="background:#2a2a2a;border-color:rgba(255,255,255,.3)"></span>Team 2 · Black
+            </div>
+            <div class="kit-grid" id="kitGrid2">
+              <div class="kit-card active" data-url="" onclick="selectKit(2,this,null)">
+                <div class="kit-none-icon">—</div>
+                <div class="kit-name">None</div>
+              </div>
+              <div class="kit-card" data-url="kit_liverpool.png" onclick="selectKit(2,this,'kit_liverpool.png')">
+                <img src="kit_liverpool.png" class="kit-thumb" alt="Liverpool"/>
+                <div class="kit-name">Liverpool</div>
+              </div>
+              <div class="kit-card" data-url="kit_mancity.png" onclick="selectKit(2,this,'kit_mancity.png')">
+                <img src="kit_mancity.png" class="kit-thumb" alt="Man City"/>
+                <div class="kit-name">Man City</div>
+              </div>
+              <div class="kit-card" data-url="kit_barcelona.png" onclick="selectKit(2,this,'kit_barcelona.png')">
+                <img src="kit_barcelona.png" class="kit-thumb" alt="Barcelona"/>
+                <div class="kit-name">Barça</div>
+              </div>
+              <div class="kit-card" data-url="kit_realmadrid.png" onclick="selectKit(2,this,'kit_realmadrid.png')">
+                <img src="kit_realmadrid.png" class="kit-thumb" alt="Real Madrid"/>
+                <div class="kit-name">Real Madrid</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /cp-body -->
+
+    <!-- sticky footer -->
+    <div class="cp-footer">
+      <button class="custom-close-btn" onclick="closeCustomPanel()">Done</button>
     </div>
 
-    <div class="custom-sect">
-      <div class="custom-sect-lbl">Background</div>
-      <div class="bg-grid" id="bgGrid">
-        <div class="bg-card active" onclick="selectAppBg(this,'pitch')">
-          <div class="bg-swatch" style="background:linear-gradient(135deg,#1c1008 0%,#0e0a05 100%)"></div>
-          <div class="bg-name">Pitch</div>
-        </div>
-        <div class="bg-card" onclick="selectAppBg(this,'midnight')">
-          <div class="bg-swatch" style="background:linear-gradient(135deg,#0a0a1a 0%,#0d1b2a 100%)"></div>
-          <div class="bg-name">Midnight</div>
-        </div>
-        <div class="bg-card" onclick="selectAppBg(this,'dusk')">
-          <div class="bg-swatch" style="background:linear-gradient(135deg,#2d1b0e 0%,#1a0a1a 100%)"></div>
-          <div class="bg-name">Dusk</div>
-        </div>
-        <div class="bg-card" onclick="selectAppBg(this,'velvet')">
-          <div class="bg-swatch" style="background:linear-gradient(135deg,#1a0d1a 0%,#0d0a1a 100%)"></div>
-          <div class="bg-name">Velvet</div>
-        </div>
-        <div class="bg-card" onclick="selectAppBg(this,'forest')">
-          <div class="bg-swatch" style="background:linear-gradient(135deg,#051a08 0%,#0a1a10 100%)"></div>
-          <div class="bg-name">Forest</div>
-        </div>
-        <div class="bg-card" onclick="selectAppBg(this,'crimson')">
-          <div class="bg-swatch" style="background:linear-gradient(135deg,#2d0e0e 0%,#1a0505 100%)"></div>
-          <div class="bg-name">Crimson</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="custom-sect">
-      <div class="custom-sect-lbl">Kits</div>
-
-      <div class="kit-team-label">Team 1 — White</div>
-      <div class="kit-grid" id="kitGrid1">
-        <div class="kit-card active" data-url="" onclick="selectKit(1,this,null)">
-          <div class="kit-none-icon">—</div>
-          <div class="kit-name">None</div>
-        </div>
-        <div class="kit-card" data-url="kit_liverpool.png" onclick="selectKit(1,this,'kit_liverpool.png')">
-          <img src="kit_liverpool.png" class="kit-thumb" alt="Liverpool"/>
-          <div class="kit-name">Liverpool</div>
-        </div>
-        <div class="kit-card" data-url="kit_mancity.png" onclick="selectKit(1,this,'kit_mancity.png')">
-          <img src="kit_mancity.png" class="kit-thumb" alt="Man City"/>
-          <div class="kit-name">Man City</div>
-        </div>
-        <div class="kit-card" data-url="kit_barcelona.png" onclick="selectKit(1,this,'kit_barcelona.png')">
-          <img src="kit_barcelona.png" class="kit-thumb" alt="Barcelona"/>
-          <div class="kit-name">Barça</div>
-        </div>
-        <div class="kit-card" data-url="kit_realmadrid.png" onclick="selectKit(1,this,'kit_realmadrid.png')">
-          <img src="kit_realmadrid.png" class="kit-thumb" alt="Real Madrid"/>
-          <div class="kit-name">Real Madrid</div>
-        </div>
-      </div>
-
-      <div class="kit-team-label">Team 2 — Black</div>
-      <div class="kit-grid" id="kitGrid2">
-        <div class="kit-card active" data-url="" onclick="selectKit(2,this,null)">
-          <div class="kit-none-icon">—</div>
-          <div class="kit-name">None</div>
-        </div>
-        <div class="kit-card" data-url="kit_liverpool.png" onclick="selectKit(2,this,'kit_liverpool.png')">
-          <img src="kit_liverpool.png" class="kit-thumb" alt="Liverpool"/>
-          <div class="kit-name">Liverpool</div>
-        </div>
-        <div class="kit-card" data-url="kit_mancity.png" onclick="selectKit(2,this,'kit_mancity.png')">
-          <img src="kit_mancity.png" class="kit-thumb" alt="Man City"/>
-          <div class="kit-name">Man City</div>
-        </div>
-        <div class="kit-card" data-url="kit_barcelona.png" onclick="selectKit(2,this,'kit_barcelona.png')">
-          <img src="kit_barcelona.png" class="kit-thumb" alt="Barcelona"/>
-          <div class="kit-name">Barça</div>
-        </div>
-        <div class="kit-card" data-url="kit_realmadrid.png" onclick="selectKit(2,this,'kit_realmadrid.png')">
-          <img src="kit_realmadrid.png" class="kit-thumb" alt="Real Madrid"/>
-          <div class="kit-name">Real Madrid</div>
-        </div>
-      </div>
-    </div>
-
-    <button class="custom-close-btn" onclick="closeCustomPanel()">Done</button>
   </div>
 </div>
 
