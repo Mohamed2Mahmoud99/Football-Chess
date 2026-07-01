@@ -703,6 +703,15 @@ body{
 .custom-close-btn{margin-top:20px;width:100%;padding:13px;border-radius:8px;border:1px solid rgba(200,146,42,.25);background:transparent;color:var(--dim);font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .15s}
 .custom-close-btn:hover{border-color:rgba(200,146,42,.5);color:var(--off)}
 
+/* ═══ Background picker ═══ */
+.bg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.bg-card{border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 6px;cursor:pointer;transition:all .15s;text-align:center;background:rgba(255,255,255,.02)}
+.bg-card:hover{border-color:rgba(200,146,42,.45);background:rgba(200,146,42,.07)}
+.bg-card.active{border-color:var(--amber);background:rgba(200,146,42,.12)}
+.bg-swatch{width:100%;height:24px;border-radius:4px;margin-bottom:6px}
+.bg-card .bg-name{font-size:10px;font-weight:600;color:var(--dim);letter-spacing:.3px}
+.bg-card.active .bg-name{color:var(--amber-l)}
+
 /* ═══ Kit picker grid ═══ */
 .kit-team-label{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin-top:10px;margin-bottom:4px}
 .kit-team-label:first-child{margin-top:0}
@@ -1202,6 +1211,36 @@ body{
         <button class="opt-btn" id="gzBlue"  onclick="selectGoalStyle(this,'rgba(56,189,248,.9)')">Blue</button>
         <button class="opt-btn" id="gzGreen" onclick="selectGoalStyle(this,'rgba(74,212,100,.9)')">Green</button>
         <button class="opt-btn" id="gzRed"   onclick="selectGoalStyle(this,'rgba(232,80,64,.9)')">Red</button>
+      </div>
+    </div>
+
+    <div class="custom-sect">
+      <div class="custom-sect-lbl">Background</div>
+      <div class="bg-grid" id="bgGrid">
+        <div class="bg-card active" onclick="selectAppBg(this,'pitch')">
+          <div class="bg-swatch" style="background:linear-gradient(135deg,#1c1008 0%,#0e0a05 100%)"></div>
+          <div class="bg-name">Pitch</div>
+        </div>
+        <div class="bg-card" onclick="selectAppBg(this,'midnight')">
+          <div class="bg-swatch" style="background:linear-gradient(135deg,#0a0a1a 0%,#0d1b2a 100%)"></div>
+          <div class="bg-name">Midnight</div>
+        </div>
+        <div class="bg-card" onclick="selectAppBg(this,'dusk')">
+          <div class="bg-swatch" style="background:linear-gradient(135deg,#2d1b0e 0%,#1a0a1a 100%)"></div>
+          <div class="bg-name">Dusk</div>
+        </div>
+        <div class="bg-card" onclick="selectAppBg(this,'velvet')">
+          <div class="bg-swatch" style="background:linear-gradient(135deg,#1a0d1a 0%,#0d0a1a 100%)"></div>
+          <div class="bg-name">Velvet</div>
+        </div>
+        <div class="bg-card" onclick="selectAppBg(this,'forest')">
+          <div class="bg-swatch" style="background:linear-gradient(135deg,#051a08 0%,#0a1a10 100%)"></div>
+          <div class="bg-name">Forest</div>
+        </div>
+        <div class="bg-card" onclick="selectAppBg(this,'crimson')">
+          <div class="bg-swatch" style="background:linear-gradient(135deg,#2d0e0e 0%,#1a0505 100%)"></div>
+          <div class="bg-name">Crimson</div>
+        </div>
       </div>
     </div>
 
@@ -3861,6 +3900,74 @@ function selectGoalStyle(btn,color){
   let styleEl=document.getElementById('gzDynStyle');
   if(!styleEl){styleEl=document.createElement('style');styleEl.id='gzDynStyle';document.head.appendChild(styleEl);}
   styleEl.textContent=`.cell.gz{box-shadow:inset 0 0 0 3px ${color}!important}`;
+}
+
+/* ── App background picker ── */
+const _bgPresets={
+  pitch:{
+    backgroundColor:'var(--black)',
+    backgroundImage:[
+      'repeating-conic-gradient(rgba(180,130,55,.065) 0% 25%, transparent 0% 50%)',
+      'radial-gradient(ellipse 110% 80% at 50% 0%,rgba(160,100,20,.18) 0%,transparent 55%)',
+      'radial-gradient(ellipse 80% 60% at 50% 100%,rgba(100,60,10,.12) 0%,transparent 60%)'
+    ].join(','),
+    backgroundSize:'var(--chess-sq) var(--chess-sq),100% 100%,100% 100%'
+  },
+  midnight:{
+    backgroundColor:'#070714',
+    backgroundImage:[
+      'repeating-conic-gradient(rgba(80,120,200,.055) 0% 25%, transparent 0% 50%)',
+      'radial-gradient(ellipse 110% 80% at 50% 0%,rgba(30,60,160,.22) 0%,transparent 55%)',
+      'radial-gradient(ellipse 80% 60% at 50% 100%,rgba(10,20,80,.15) 0%,transparent 60%)'
+    ].join(','),
+    backgroundSize:'var(--chess-sq) var(--chess-sq),100% 100%,100% 100%'
+  },
+  dusk:{
+    backgroundColor:'#12080e',
+    backgroundImage:[
+      'repeating-conic-gradient(rgba(180,80,120,.06) 0% 25%, transparent 0% 50%)',
+      'radial-gradient(ellipse 110% 80% at 50% 0%,rgba(160,60,40,.2) 0%,transparent 55%)',
+      'radial-gradient(ellipse 80% 60% at 50% 100%,rgba(80,20,60,.14) 0%,transparent 60%)'
+    ].join(','),
+    backgroundSize:'var(--chess-sq) var(--chess-sq),100% 100%,100% 100%'
+  },
+  velvet:{
+    backgroundColor:'#0d0a16',
+    backgroundImage:[
+      'repeating-conic-gradient(rgba(130,80,200,.06) 0% 25%, transparent 0% 50%)',
+      'radial-gradient(ellipse 110% 80% at 50% 0%,rgba(90,40,180,.2) 0%,transparent 55%)',
+      'radial-gradient(ellipse 80% 60% at 50% 100%,rgba(50,20,100,.14) 0%,transparent 60%)'
+    ].join(','),
+    backgroundSize:'var(--chess-sq) var(--chess-sq),100% 100%,100% 100%'
+  },
+  forest:{
+    backgroundColor:'#060f08',
+    backgroundImage:[
+      'repeating-conic-gradient(rgba(40,140,60,.065) 0% 25%, transparent 0% 50%)',
+      'radial-gradient(ellipse 110% 80% at 50% 0%,rgba(20,100,40,.2) 0%,transparent 55%)',
+      'radial-gradient(ellipse 80% 60% at 50% 100%,rgba(10,60,20,.14) 0%,transparent 60%)'
+    ].join(','),
+    backgroundSize:'var(--chess-sq) var(--chess-sq),100% 100%,100% 100%'
+  },
+  crimson:{
+    backgroundColor:'#100505',
+    backgroundImage:[
+      'repeating-conic-gradient(rgba(180,30,30,.065) 0% 25%, transparent 0% 50%)',
+      'radial-gradient(ellipse 110% 80% at 50% 0%,rgba(160,20,20,.2) 0%,transparent 55%)',
+      'radial-gradient(ellipse 80% 60% at 50% 100%,rgba(80,10,10,.14) 0%,transparent 60%)'
+    ].join(','),
+    backgroundSize:'var(--chess-sq) var(--chess-sq),100% 100%,100% 100%'
+  }
+};
+
+function selectAppBg(card, key){
+  document.querySelectorAll('#bgGrid .bg-card').forEach(c=>c.classList.remove('active'));
+  card.classList.add('active');
+  const p=_bgPresets[key];
+  if(!p) return;
+  document.body.style.backgroundColor=p.backgroundColor;
+  document.body.style.backgroundImage=p.backgroundImage;
+  document.body.style.backgroundSize=p.backgroundSize;
 }
 </script>
 </body>
