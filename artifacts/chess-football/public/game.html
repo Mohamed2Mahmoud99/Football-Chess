@@ -3679,11 +3679,17 @@ function _cropJerseyArms(url){
   return new Promise(resolve=>{
     const img=new Image();
     img.onload=()=>{
-      const W=img.naturalWidth,H=img.naturalHeight;
+      // Cap to 800 px so oversized kits (e.g. 1880×1880 Real Madrid)
+      // don't blow the canvas memory budget and silently fail.
+      const MAX=800;
+      const scale=Math.min(1, MAX/Math.max(img.naturalWidth,img.naturalHeight));
+      const W=Math.round(img.naturalWidth*scale);
+      const H=Math.round(img.naturalHeight*scale);
+
       const cl=Math.round(W*0.28),cr=Math.round(W*0.28);
       const canvas=document.createElement('canvas');
       canvas.width=W-cl-cr; canvas.height=H;
-      canvas.getContext('2d').drawImage(img,-cl,0);
+      canvas.getContext('2d').drawImage(img,-cl,0,W,H);
       resolve(canvas.toDataURL('image/png'));
     };
     img.onerror=()=>resolve(url);
