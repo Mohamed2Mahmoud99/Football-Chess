@@ -3783,14 +3783,13 @@ async function _buildKitPieces(bodyDataUrl, keys, store){
         // 2. Jersey stamped ONLY onto piece pixels (source-atop clips to silhouette).
         //    78 % opacity so the piece's own texture bleeds through.
         ctx.globalCompositeOperation='source-atop';
-        ctx.globalAlpha=0.78;
+        ctx.globalAlpha=0.96;
         ctx.drawImage(jerseyImg, jL, jTop, jW, jH);
         ctx.globalAlpha=1;
         ctx.globalCompositeOperation='source-over';
 
-        // 3. Restore piece 3D shading/highlights at 32 % so the jersey
-        //    looks painted on rather than a flat sticker.
-        ctx.globalAlpha=0.32;
+        // 3. Restore piece 3D shading/highlights at 18 % to keep depth visible.
+        ctx.globalAlpha=0.18;
         ctx.drawImage(pieceImg,0,0,SIZE,SIZE);
         ctx.globalAlpha=1;
 
