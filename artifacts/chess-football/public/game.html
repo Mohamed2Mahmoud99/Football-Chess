@@ -3728,8 +3728,22 @@ function _removeJerseyText(url){
   });
 }
 
+/*
+  Per-piece torso zones: [topFrac, heightFrac, leftFrac, widthFrac]
+  Tuned to each silhouette so the jersey lands on the body, not the head or base.
+*/
+const _kitZones={
+  K:[0.24,0.50,0.05,0.90],  // King  – long body, crown above
+  Q:[0.24,0.50,0.05,0.90],  // Queen – same proportions
+  R:[0.20,0.52,0.04,0.92],  // Rook  – wide cylinder, battlements top ~18%
+  B:[0.26,0.46,0.09,0.82],  // Bishop– narrow, pointed tip at top
+  N:[0.48,0.36,0.14,0.72],  // Knight– horse head dominates; colour the chest/neck
+  P:[0.38,0.38,0.18,0.64],  // Pawn  – small body below the round head
+};
+
 async function _buildKitPieces(bodyDataUrl, keys, store){
-  const SIZE=200;
+  const SIZE=256;  // higher res for crisper result at any display density
+
   const jerseyImg=await new Promise(resolve=>{
     const img=new Image();
     img.onload=()=>resolve(img);
@@ -3737,6 +3751,7 @@ async function _buildKitPieces(bodyDataUrl, keys, store){
     img.src=bodyDataUrl;
   });
   if(!jerseyImg) return;
+
   await Promise.all(keys.map(key=>new Promise(resolve=>{
     const srcHtml=SVG[key]||'';
     if(!srcHtml){resolve();return;}
@@ -3744,21 +3759,56 @@ async function _buildKitPieces(bodyDataUrl, keys, store){
     tmp.innerHTML=srcHtml;
     const imgEl=tmp.querySelector('img');
     if(!imgEl){resolve();return;}
+
     const pieceImg=new Image();
     pieceImg.onload=()=>{
-      const canvas=document.createElement('canvas');
-      canvas.width=SIZE; canvas.height=SIZE;
-      const ctx=canvas.getContext('2d');
-      ctx.drawImage(pieceImg,0,0,SIZE,SIZE);
-      ctx.globalCompositeOperation='source-atop';
-      ctx.drawImage(jerseyImg,
-        Math.round(SIZE*0.04), Math.round(SIZE*0.28),
-        Math.round(SIZE*0.92), Math.round(SIZE*0.55));
-      ctx.globalCompositeOperation='source-over';
-      ctx.globalAlpha=0.22;
-      ctx.drawImage(pieceImg,0,0,SIZE,SIZE);
-      ctx.globalAlpha=1;
-      store[key]=`<img src="${canvas.toDataURL('image/png')}" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))" alt=""/>`;
+      const type=key[1];                            // 'K','Q','R','B','N','P'
+      const z=_kitZones[type]||[0.26,0.48,0.06,0.88];
+      const jTop=Math.round(SIZE*z[0]);
+      const jH  =Math.round(SIZE*z[1]);
+      const jL  =Math.round(SIZE*z[2]);
+      const jW  =Math.round(SIZE*z[3]);
+
+      /* ── Canvas A: base piece (full quality) ── */
+      const cA=document.createElement('canvas');
+      cA.width=SIZE; cA.height=SIZE;
+      const ctxA=cA.getContext('2d');
+      ctxA.drawImage(pieceImg,0,0,SIZE,SIZE);
+
+      /* ── Canvas B: jersey clipped to piece silhouette ──
+         Draw piece first (creates alpha mask), then source-atop
+         paints the jersey only where piece pixels exist.          */
+      const cB=document.createElement('canvas');
+      cB.width=SIZE; cB.height=SIZE;
+      const ctxB=cB.getContext('2d');
+      ctxB.drawImage(pieceImg,0,0,SIZE,SIZE);
+      ctxB.globalCompositeOperation='source-atop';
+      ctxB.drawImage(jerseyImg, jL, jTop, jW, jH);
+      ctxB.globalCompositeOperation='source-over';
+
+      /* ── Feather the bottom edge of the jersey zone ──
+         Gradient erase so the kit fades into the piece base
+         rather than ending with a hard line.                       */
+      const fadeH=Math.round(jH*0.22);
+      const fadeGrad=ctxB.createLinearGradient(0,jTop+jH-fadeH,0,jTop+jH);
+      fadeGrad.addColorStop(0,'rgba(0,0,0,0)');
+      fadeGrad.addColorStop(1,'rgba(0,0,0,1)');
+      ctxB.globalCompositeOperation='destination-out';
+      ctxB.fillStyle=fadeGrad;
+      ctxB.fillRect(jL,jTop+jH-fadeH,jW,fadeH);
+      ctxB.globalCompositeOperation='source-over';
+
+      /* ── Composite B onto A with 'color' blend mode ──
+         'color' = jersey Hue+Saturation applied to piece Luminance.
+         The 3D shading and highlights of the piece are fully preserved;
+         only the colour changes to the jersey colour.               */
+      ctxA.globalCompositeOperation='color';
+      ctxA.globalAlpha=0.82;          // 82% colourisation; 18% original piece tint
+      ctxA.drawImage(cB,0,0);
+      ctxA.globalAlpha=1;
+      ctxA.globalCompositeOperation='source-over';
+
+      store[key]=`<img src="${cA.toDataURL('image/png')}" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))" alt=""/>`;
       resolve();
     };
     pieceImg.onerror=()=>resolve();
