@@ -1,6 +1,6 @@
-# [Project name]
+# Chess Football
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A chess-rules strategy game on a football pitch. Move pieces using chess movement rules and score goals. Available as both a web app and a native mobile app (Google Play ready).
 
 ## Run & Operate
 
@@ -19,18 +19,32 @@ _Replace the heading above with the project's name, and this line with one sente
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Mobile: Expo (React Native) with react-native-webview
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/chess-football/` — Web app (React + Vite), game served at `/`
+- `artifacts/chess-football-mobile/` — Mobile app (Expo), Google Play ready
+  - `app/index.tsx` — Native home screen (team kits, stats, play button)
+  - `app/game.tsx` — Full-screen WebView with bundled game HTML
+  - `app/privacy.tsx` — In-app privacy policy screen
+  - `constants/gameHtml.ts` — Auto-generated from attached_assets/chess_football3_1781854525053.html
+- `artifacts/api-server/` — Express API; serves `/api/privacy` as public privacy policy URL
+- `lib/api-spec/openapi.yaml` — OpenAPI spec (source of truth for API)
+- `lib/db/src/schema/` — Drizzle schema
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Game HTML (353KB) is bundled as a TypeScript string constant in `constants/gameHtml.ts` and loaded via WebView — avoids expo-file-system complexity, works offline.
+- `react-native-webview@13.15.0` is pinned to Expo 54 compatible version.
+- `/api/privacy` serves the public privacy policy URL required by Google Play.
+- Android package name: `com.chessfootball.game`; no permissions requested.
+- Privacy policy accurately discloses Google Fonts network requests.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Web app: chess-football strategy game playable in browser
+- Mobile app: native Expo wrapper with native home screen (team picker, stats), launches bundled game in WebView; designed for Google Play submission
 
 ## User preferences
 
@@ -38,7 +52,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Run `node -e "..."` script (see architecture notes) to regenerate `constants/gameHtml.ts` if game HTML is updated.
+- Do NOT run `pnpm dev` at workspace root — use workflows.
+- After changing `react-native-webview` version, restart the expo workflow.
 
 ## Pointers
 
