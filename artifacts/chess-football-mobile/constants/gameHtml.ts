@@ -125,8 +125,7 @@ body{background:var(--black);color:var(--off);font-family:var(--sans);font-size:
 .ball-loose{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,3.8vw,30px);z-index:3;animation:bpulse 1.4s ease-in-out infinite;pointer-events:none}
 @keyframes bpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 .ball-badge{position:absolute;bottom:2px;right:2px;font-size:clamp(14px,2.6vw,22px);z-index:6;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.9));line-height:1}
-.ball-icon{display:inline-block;width:.82em;height:.82em;background:#fff;border-radius:50%;border:2px solid #111;position:relative;vertical-align:-.1em;flex-shrink:0}
-.ball-icon::before{content:'';position:absolute;top:15%;left:22%;width:56%;height:56%;background:#111;clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%)}
+.ball-icon{display:inline-block;width:.88em;height:.88em;vertical-align:-.13em;flex-shrink:0}
 
 /* CONTROLS */
 .controls{display:flex;gap:5px;width:100%;max-width:min(100vw,500px);padding:9px 0 0}
@@ -493,7 +492,7 @@ function render(){
         div.classList.add(hasPiece?'hint-cap':'hint-mv');
       }
       if(!G.carrier&&G.ball.r===r&&G.ball.c===c){
-        const b=document.createElement('div');b.className='ball-loose';b.innerHTML='<span class="ball-icon"></span>';div.appendChild(b);
+        const b=document.createElement('div');b.className='ball-loose';b.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="ball-icon"><defs><radialGradient id="rg_bl" cx="38%" cy="33%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="80%" stop-color="#e8e8e8"/><stop offset="100%" stop-color="#ccc"/></radialGradient><clipPath id="cp_bl"><circle cx="50" cy="50" r="47"/></clipPath></defs><circle cx="50" cy="50" r="47" fill="url(#rg_bl)" stroke="#111" stroke-width="3"/><g clip-path="url(#cp_bl)" fill="#111" stroke="#111" stroke-width="1" stroke-linejoin="round"><polygon points="50,35 63,44 59,60 41,60 37,44"/><polygon points="50,22 60,15 62,1 38,1 40,15"/><polygon points="70,41 80,31 95,35 96,52 82,57"/><polygon points="67,63 79,69 82,85 65,97 53,84"/><polygon points="33,63 21,69 18,85 35,97 47,84"/><polygon points="30,41 20,31 5,35 4,52 18,57"/></g></svg>';div.appendChild(b);
       }
       const pc=pieceAt(r,c);
       if(pc){
@@ -502,7 +501,7 @@ function render(){
         div.appendChild(w);
       }
       if(G.carrier&&G.carrier.r===r&&G.carrier.c===c){
-        const b=document.createElement('span');b.className='ball-badge';b.innerHTML='<span class="ball-icon"></span>';div.appendChild(b);
+        const b=document.createElement('span');b.className='ball-badge';b.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="ball-icon"><defs><radialGradient id="rg_bb" cx="38%" cy="33%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="80%" stop-color="#e8e8e8"/><stop offset="100%" stop-color="#ccc"/></radialGradient><clipPath id="cp_bb"><circle cx="50" cy="50" r="47"/></clipPath></defs><circle cx="50" cy="50" r="47" fill="url(#rg_bb)" stroke="#111" stroke-width="3"/><g clip-path="url(#cp_bb)" fill="#111" stroke="#111" stroke-width="1" stroke-linejoin="round"><polygon points="50,35 63,44 59,60 41,60 37,44"/><polygon points="50,22 60,15 62,1 38,1 40,15"/><polygon points="70,41 80,31 95,35 96,52 82,57"/><polygon points="67,63 79,69 82,85 65,97 53,84"/><polygon points="33,63 21,69 18,85 35,97 47,84"/><polygon points="30,41 20,31 5,35 4,52 18,57"/></g></svg>';div.appendChild(b);
       }
       div.addEventListener('click',()=>onClick(r,c));
       div.addEventListener('pointerdown',(e)=>onDragStart(e,r,c));
